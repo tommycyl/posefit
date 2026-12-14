@@ -462,7 +462,7 @@
   // Intercept keyboard shortcuts when in history lightbox view
   addEventListener('keydown', e => {
     if (A.st.tab == 'history' && !$('#lb')?.hidden) {
-      if ($('#helpBox:not([hidden]),#ageBox:not([hidden]),#privBox:not([hidden])')) return;
+      if ($('#helpBox:not([hidden]),#privBox:not([hidden])')) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const ae = document.activeElement;
       if (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return;

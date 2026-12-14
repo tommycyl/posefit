@@ -51,10 +51,12 @@ ok('发型图片热链原站',/^https:\/\/charadb-2fi\.pages\.dev\/thumb\//.test
 ok('发型分组带 5 个发色变体',await pg.evaluate(()=>{const g=APP.DATA.hair.find(i=>i.angles);return g&&g.angles.length==5}));
 ok('发型单品条数',await pg.evaluate(()=>APP.DATA.hair.filter(i=>!i.angles).length==76));
 // ---- CharaDB 并入动画服装 ----
+const animeSource=pg.waitForResponse(r=>/\/anime(?:\.[a-f0-9]+)?\.json$/.test(r.url())).then(r=>r.json());
 await openLibrary('anime');
-ok('动画服装总数 1760',await pg.evaluate(()=>APP.DATA.anime.length==1760),await pg.evaluate(()=>''+APP.DATA.anime.length));
+const rawAnime=await animeSource;
+ok('动画服装源数据 1760',rawAnime.length===1760,String(rawAnime.length));
 ok('charadb 条目在位且标记 ext',await pg.evaluate(()=>{const it=APP.DATA.anime.find(i=>i.id=='charadb-O001');return !!it&&it.ext==1&&/^https:\/\/charadb/.test(it.t)}));
-ok('charadb 敏感条目默认隐藏',await pg.evaluate(()=>APP.DATA.anime.filter(i=>i.ext&&i.a).length==44&&APP.st.list.every(i=>!i.a)));
+ok('charadb 敏感条目不进入图库',rawAnime.filter(i=>i.ext&&i.a).length===44&&await pg.evaluate(n=>APP.DATA.anime.length===n&&APP.DATA.anime.every(i=>!i.a)&&APP.st.list.every(i=>!i.a),rawAnime.filter(i=>!i.a).length));
 // ---- 场景/光影抽查：机位筛选 ----
 await openLibrary('scene');
 await pg.evaluate(()=>{APP.st.f={ang:'俯视'};APP.apply()});

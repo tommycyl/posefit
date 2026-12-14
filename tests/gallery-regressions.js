@@ -136,9 +136,7 @@ async function run() {
     assert.match(await page.locator('#lbSide .mu').first().innerText(), /第 2 \/ 2 项/);
     assert.equal(await page.evaluate(() => location.hash), '#history');
     await page.keyboard.press('Escape');
-    await page.locator('#adultSw').click();
-    await page.locator('#ageY').click();
-    assert.equal(await page.locator('#adultSw').getAttribute('aria-checked'), 'true');
+    assert.equal(await page.locator('#adultSw, #ageBox, [data-age]').count(), 0);
 
     await page.evaluate(() => {
       localStorage.sel = JSON.stringify(['c:dress3']);

@@ -49,10 +49,9 @@
     ang: LS('ang') || {},
     list: [],
     n: 0,
-    adult: LS('adult') === true,
   };
 
-  const ok = it => it && (st.adult || !it.a);
+  const ok = it => it && !it.a;
 
   function load(type) {
     if (LOAD[type]) return LOAD[type];
@@ -62,7 +61,8 @@
         return res.json();
       })
       .then(raw => {
-        const list = Array.isArray(raw) ? raw : (raw.items || []);
+        // Filter before indexing so saved keys and deep links cannot restore restricted references.
+        const list = (Array.isArray(raw) ? raw : (raw.items || [])).filter(ok);
         if (type === 'depth') DATA.depthMeta = raw.pack || null;
         list.forEach((it, index) => {
           it.type = type;
@@ -189,24 +189,16 @@
   }
 
   function counts() {
-    const bars = $$('#libraryMenu [data-tab]');
-    const quantities = [];
-    for (const button of bars) {
+    for (const button of $$('#libraryMenu [data-tab]')) {
       const stat = button.querySelector('[data-stat]');
       const items = DATA[button.dataset.tab];
-      if (items) {
-        stat.dataset.n = items.filter(it => !it.a).length;
-        stat.dataset.na = items.length;
-      }
-      const count = Number((st.adult && stat.dataset.na) || stat.dataset.n);
-      stat.textContent = String(count);
-      quantities.push(count);
+      if (items) stat.dataset.n = items.length;
+      stat.textContent = stat.dataset.n;
     }
-    const maximum = Math.max(1, ...quantities);
-    bars.forEach((button, index) => button.style.setProperty('--share', quantities[index] / maximum));
-    const favCount = [...st.fav].filter(k => !ITEMS[k] || ok(ITEMS[k])).length;
+    const visibleKey = k => !DATA[KT[k[0]]] || ok(ITEMS[k]);
+    const favCount = [...st.fav].filter(visibleKey).length;
     $('#nFav').textContent = favCount || '';
-    $('#nRec').textContent = st.rec.filter(k => !ITEMS[k] || ok(ITEMS[k])).length || '';
+    $('#nRec').textContent = st.rec.filter(visibleKey).length || '';
   }
 
   function base() {
@@ -424,7 +416,7 @@
         `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6l2 2m0-5v5h-5M21 12a9 9 0 0 1-15 6l-2-2m0 5v-5h5"/></svg>` +
         `<em class="flip-hint" aria-hidden="true">${hint}</em></button>`
       : `<span class="badge">${esc(it.no)}</span>`;
-    return `<div class="card-badges">${number}${it.a ? '<span class="badge age">18+</span>' : ''}</div>`;
+    return `<div class="card-badges">${number}</div>`;
   }
 
   function loadCardPairs() {
@@ -465,7 +457,7 @@
     const w = hasAngles ? 300 : it.type === 'portrait' ? 400 : 360;
     const h = hasAngles ? 400 : it.type === 'portrait' ? 500 : 540;
     const topBadge = hasAngles
-      ? (isPose || isDepth ? cardBadges(it) : `<span class="badge">${esc(it.no)}</span>${it.a ? '<span class="badge age">18+</span>' : ''}`) +
+      ? (isPose || isDepth ? cardBadges(it) : `<span class="badge">${esc(it.no)}</span>`) +
         `<div class="angs">${cardAngles(origin, it)}</div>`
       : '';
 
@@ -899,7 +891,7 @@
   const trayDraft = LS('trayDraft');
   let tgAutoPrompt = '';
   let tgEdited = trayDraft?.prompt != null;
-  let tgBusy = false;
+  const trayJobs = new Set();
   let tgRecs = [];
   let tgUrls = [];
   let tgCur = 0;
@@ -1016,18 +1008,17 @@
       $('#stT').focus({ preventScroll: true });
     }
   };
-  $('#tgStop').onclick = () => window.WB?.stop();
+  $('#tgStop').onclick = () => {
+    for (const job of trayJobs) job.cancel();
+  };
   $('#tgGo').onclick = async () => {
-    if (tgBusy || !window.WB) return;
+    if (!window.WB) return;
     if (!WB.configured()) return WB.cfgOpen();
     if (!visibleSelection().length && !$('#tgPrompt').value.trim()) return $('#tgPrompt').focus();
     tgSync();
-    tgBusy = true;
     const go = $('#tgGo');
-    go.disabled = true;
-    go.textContent = '生成中…';
+    go.textContent = '加入队列';
     $('#tgStop').hidden = false;
-    tgStat('正在准备素材…');
     const pv = $('#tgPrompt').value.trim();
     const opts = {
       selection: traySelection(),
@@ -1037,8 +1028,13 @@
       onTick: (d, t) => tgStat(`生成中… 已完成 ${d} / ${t}`),
     };
     if (pv) opts.prompt = pv;
+    let job;
     try {
-      const r = await WB.quick(opts);
+      job = WB.submit(opts);
+      trayJobs.add(job);
+      $('#tgStop').textContent = trayJobs.size > 1 ? '全部取消' : '停止';
+      tgStat(job.state === 'queued' ? window.PWLocale.t('排队中') + ' · #' + job.id : '正在准备素材…');
+      const r = await job.result;
       if (r.got.length) {
         tgRecs = r.got;
         tgRender();
@@ -1063,10 +1059,11 @@
     } catch (err) {
       tgStat('生成失败：' + (err.message || err));
     } finally {
-      tgBusy = false;
-      go.disabled = false;
-      go.textContent = '生成图片';
-      $('#tgStop').hidden = true;
+      trayJobs.delete(job);
+      $('#tgStop').hidden = !trayJobs.size;
+      $('#tgStop').textContent = trayJobs.size > 1 ? '全部取消' : '停止';
+      if (!trayJobs.size) go.textContent = '生成图片';
+      else tgStat(window.PWLocale.t('生成中…') + ' · ' + trayJobs.size);
     }
   };
 
@@ -1593,12 +1590,11 @@
   }
 
   addEventListener('storage', e => {
-    if (!['fav', 'rec', 'recT', 'adult', 'sel'].includes(e.key)) return;
+    if (!['fav', 'rec', 'recT', 'sel'].includes(e.key)) return;
     st.fav = new Set(LS('fav') || []);
     st.rec = LS('rec') || [];
     st.recT = LS('recT') || {};
     st.sel = LS('sel') || [];
-    if (e.key === 'adult' && st.adult !== (LS('adult') === true)) ageSet(LS('adult') === true);
     counts();
     needKeys([...st.fav, ...st.rec, ...st.sel])
       .then(() => {
@@ -2125,12 +2121,11 @@
     const inInput = ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName);
     if (!$('#cfg').hidden || !$('#pk').hidden || !$('#recipeBox')?.hidden) return;
 
-    const modal = $('#ageBox:not([hidden]),#privBox:not([hidden]),#helpBox:not([hidden]),#tgView:not([hidden])');
+    const modal = $('#privBox:not([hidden]),#helpBox:not([hidden]),#tgView:not([hidden])');
     if (modal) {
       if (e.key === 'Escape' || (modal.id === 'helpBox' && e.key === '?')) {
         e.preventDefault();
         closeDialog(modal);
-        if (modal.id === 'ageBox') ageCb = null;
       } else if (e.key === 'Tab') {
         trapTab(e, modal);
       }
@@ -2209,8 +2204,7 @@
   // ---------- Routing ----------
   function openById(id) {
     const it = st.list.find(x => x.id === id) || (DATA[st.tab] || []).find(x => x.id === id);
-    if (!it) return toast('未找到该条目');
-    if (!ok(it)) return ageAsk(() => openById(id));
+    if (!ok(it)) return toast('未找到该条目');
     const sharedAngle = location.hash.split('/')[2];
     if (sharedAngle && counterpartType(it)) {
       const angle = it.angles.findIndex(a => encodeURIComponent(a.zh) === sharedAngle);
@@ -2235,73 +2229,7 @@
     else openById(decodeURIComponent(id));
   }
 
-  // ---------- Adult Content Switch & Privacy Modal ----------
-  function ageSet(on, animate) {
-    st.adult = on;
-    SV('adult', on);
-    if (on) SV('ageOk', true);
-    document.body.classList.toggle('adult', on);
-    $('#adultSw').setAttribute('aria-checked', on);
-    $('#adultSw').title = on ? '成人向内容已显示，点击关闭' : '成人向内容已隐藏，点击打开';
-    counts();
-
-    const origin = !$('#lb').hidden && st.tab !== 'history' && st.list[li];
-    if (origin && (!ok(origin) || !ok(previewItem()))) lbClose(false, true);
-    if (FDEF[st.tab]) {
-      const update = () => {
-        if (!FDEF[st.tab]) return;
-        drawFilters();
-        apply();
-        tray();
-        if (origin && !$('#lb').hidden && !closing) {
-          li = st.list.indexOf(origin);
-          if (li < 0) lbClose(false, true);
-          else lbDraw();
-        }
-      };
-      if (animate) viewT(update);
-      else update();
-    }
-    if (st.tab === 'studio') window.WB?.show?.();
-  }
-
-  let ageCb = null;
-  function ageAsk(cb) {
-    ageCb = cb || null;
-    const seen = LS('ageOk');
-    $('#ageT').textContent = cb ? '这是成人向内容' : '显示成人向内容？';
-    $('#ageP').textContent =
-      (cb
-        ? '要查看它，需要打开顶部的「18+」开关。'
-        : '包括双人互动、性感类姿势、深度姿势里的双人图，以及内衣、性感类服装。') +
-      (seen ? '打开后随时可以再关上。' : '仅适合已满 18 岁的用户。只需确认一次，之后用顶部开关随时打开或关闭。');
-    $('#ageY').textContent = seen ? '打开 18+ 开关' : '我已满 18 岁，打开';
-    openDialog($('#ageBox'), $('#ageY'));
-  }
-
-  $('#adultSw').onclick = () => {
-    if (st.adult) { ageSet(false, 1); toast('已关闭成人向内容'); }
-    else if (LS('ageOk')) { ageSet(true, 1); toast('已显示成人向内容'); }
-    else ageAsk();
-  };
-  $('#ageY').onclick = () => {
-    closeDialog($('#ageBox'));
-    ageSet(true, !ageCb);
-    toast('已显示成人向内容，可用顶部开关关闭');
-    const cb = ageCb;
-    ageCb = null;
-    cb?.();
-  };
-  $('#ageN').onclick = $('#ageBox').onclick = e => {
-    if (e.target.id !== 'ageN' && e.target.id !== 'ageBox') return;
-    closeDialog($('#ageBox'));
-    ageCb = null;
-  };
-  document.addEventListener('click', e => {
-    if (!e.target.closest('[data-age]')) return;
-    if (st.adult) { ageSet(false); toast('已隐藏成人内容'); }
-    else ageAsk();
-  });
+  // ---------- Privacy Modal ----------
   $('#privO').onclick = e => { e.preventDefault(); openDialog($('#privBox')); };
   $('#privBox').onclick = e => {
     if (e.target.id === 'privBox' || e.target.closest('[data-close]')) closeDialog($('#privBox'));
@@ -2322,7 +2250,7 @@
   // ---------- Bootstrap & Public API ----------
   if (innerWidth <= 760) $('#q').placeholder = '搜索';
   setLang(st.lang, true);
-  ageSet(st.adult);
+  counts();
   hdr();
   needKeys([...st.sel]).then(() => tray()).catch(() => {});
   st.tab = '';
@@ -2342,7 +2270,6 @@
     studioSlot,
     suggestions: SUGG,
     sendToStudio,
-    ageAsk,
     toggleFav,
     toggleSel,
     lbOpen,

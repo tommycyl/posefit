@@ -451,10 +451,10 @@
         `<button type="button" class="sm ghost" data-out-act="view" data-out-i="${latest.index}">对比</button>` +
         `<button type="button" class="sm ghost" data-out-act="use" data-out-i="${latest.index}">当原图</button>` +
         `<button type="button" class="sm ghost cv-hub-dl" data-out-act="dl" data-out-i="${latest.index}" title="下载成品" aria-label="下载成品">↓</button>` +
-        `<button type="button" class="sm pri" data-hub-go${meta.canGo && !meta.busy ? '' : ' disabled'}>${meta.busy ? '生成中…' : '再生成'}</button>` +
+        `<button type="button" class="sm pri" data-hub-go${meta.canGo ? '' : ' disabled'}>${meta.busy ? '加入队列' : '再生成'}</button>` +
         `</div>`
       : `<div class="cv-hub-acts">` +
-        `<button type="button" class="sm pri cv-hub-go" data-hub-go${meta.canGo && !meta.busy ? '' : ' disabled'}>${meta.busy ? '生成中…' : '从画布生成'}</button>` +
+        `<button type="button" class="sm pri cv-hub-go" data-hub-go${meta.canGo ? '' : ' disabled'}>${meta.busy ? '加入队列' : '从画布生成'}</button>` +
         `</div>`;
 
     const hubHtml =
@@ -496,8 +496,8 @@
     const latest = resultsList[0] || null;
     const hubGo = $('#wbCanvasOutputs [data-hub-go]');
     if (hubGo) {
-      hubGo.disabled = !meta.canGo || meta.busy;
-      hubGo.textContent = meta.busy ? '生成中…' : latest ? '再生成' : '从画布生成';
+      hubGo.disabled = !meta.canGo;
+      hubGo.textContent = meta.busy ? '加入队列' : latest ? '再生成' : '从画布生成';
     }
     const dot = $('#wbCanvasOutputs .cv-hub-dot');
     if (dot) dot.classList.toggle('busy', !!meta.busy);
@@ -505,8 +505,8 @@
     if (zenInfo) zenInfo.textContent = `${refsList.length} 项参考 · ${meta.styleLabel || '默认'}${meta.ar !== 'auto' ? ' · ' + meta.ar : ''}`;
     const zenGo = $('#wbZenGo');
     if (zenGo) {
-      zenGo.disabled = !meta.canGo || meta.busy;
-      zenGo.textContent = meta.busy ? '生成中…' : '生成';
+      zenGo.disabled = !meta.canGo;
+      zenGo.textContent = meta.busy ? '加入队列' : '生成';
     }
     if ($('#wbCanvasWires')?.childElementCount) scheduleWires();
   }
@@ -1054,7 +1054,7 @@
     });
 
     // Keyboard shortcuts when Studio is active and not typing
-    const hasOpenModal = () => ['#pk', '#cfg', '#recipeBox', '#helpBox', '#cmdPal', '#cmpModal', '#lb', '#ageBox', '#privBox', '#tgView', '#sketchModal']
+    const hasOpenModal = () => ['#pk', '#cfg', '#recipeBox', '#helpBox', '#cmdPal', '#cmpModal', '#lb', '#privBox', '#tgView', '#sketchModal']
       .some(sel => $(sel)?.hidden === false);
     addEventListener('keydown', e => {
       if (!document.body.classList.contains('studio')) return;
