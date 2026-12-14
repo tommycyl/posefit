@@ -104,10 +104,14 @@
   }
 
   const needKeys = keys => Promise.all([...new Set(keys.map(k => KT[k[0]]).filter(Boolean))].map(load));
-  const ath = url => (url.startsWith('http') ? url : AH + url);
+  const ath = url => (url.startsWith('http') || url.startsWith('/') ? url : AH + url);
   const thumb = it => ath(it.angles ? it.angles[it.ai].t : it.t);
   const big = it => (it.angles ? it.angles[it.ai].i : (innerWidth * (devicePixelRatio || 1) > 1500 ? it.i : it.m));
-  const orig = it => (it.ext ? '' : ((AH || '/') + (it.angles ? it.angles[it.ai].o : it.o)));
+  const orig = it => {
+    if (it.ext) return '';
+    const p = it.angles ? it.angles[it.ai].o : it.o;
+    return p.startsWith('http') || p.startsWith('/') ? p : (AH || '/') + p;
+  };
 
   function prompt(it, lang) {
     const angle = it.angles?.[it.ai];

@@ -1,0 +1,472 @@
+[
+  {
+    "id": "ecom_E001",
+    "no": "EC01",
+    "line": "电商穿搭",
+    "cat": "站姿",
+    "ja": "腰に手・片脚前出し立ち",
+    "zh": "叉腰翘腿·时尚站姿",
+    "en": "hand on hip, one leg stepped forward, fashion lookbook standing pose",
+    "lineEn": "e-commerce fashion, full body, solo",
+    "angles": [
+      {
+        "zh": "正面",
+        "en": "front view",
+        "t": "p/t/ecom_E001_front.webp",
+        "i": "p/i/ecom_E001_front.webp",
+        "o": "o/p/ecom_E001_front.png"
+      },
+      {
+        "zh": "俯拍",
+        "en": "high angle, from above",
+        "t": "p/t/ecom_E001_high.webp",
+        "i": "p/i/ecom_E001_high.webp",
+        "o": "o/p/ecom_E001_high.png"
+      },
+      {
+        "zh": "仰拍",
+        "en": "low angle, from below",
+        "t": "p/t/ecom_E001_low.webp",
+        "i": "p/i/ecom_E001_low.webp",
+        "o": "o/p/ecom_E001_low.png"
+      },
+      {
+        "zh": "侧面",
+        "en": "side view",
+        "t": "p/t/ecom_E001_side.webp",
+        "i": "p/i/ecom_E001_side.webp",
+        "o": "o/p/ecom_E001_side.png"
+      },
+      {
+        "zh": "斜侧",
+        "en": "three-quarter view",
+        "t": "p/t/ecom_E001_diag.webp",
+        "i": "p/i/ecom_E001_diag.webp",
+        "o": "o/p/ecom_E001_diag.png"
+      }
+    ]
+  },
+  {
+    "id": "ecom_E002",
+    "no": "EC02",
+    "line": "电商穿搭",
+    "cat": "站姿",
+    "ja": "ポケットに手・体重移動立ち",
+    "zh": "插兜微侧·自然街拍",
+    "en": "hands in pockets, weight shifted onto one hip, relaxed street lookbook stance",
+    "lineEn": "e-commerce fashion, full body, solo",
+    "angles": [
+      {
+        "zh": "正面",
+        "en": "front view",
+        "t": "p/t/ecom_E002_front.webp",
+        "i": "p/i/ecom_E002_front.webp",
+        "o": "o/p/ecom_E002_front.png"
+      },
+      {
+        "zh": "俯拍",
+        "en": "high angle, from above",
+        "t": "p/t/ecom_E002_high.webp",
+        "i": "p/i/ecom_E002_high.webp",
+        "o": "o/p/ecom_E002_high.png"
+      },
+      {
+        "zh": "仰拍",
+        "en": "low angle, from below",
+        "t": "p/t/ecom_E002_low.webp",
+        "i": "p/i/ecom_E002_low.webp",
+        "o": "o/p/ecom_E002_low.png"
+      },
+      {
+        "zh": "侧面",
+        "en": "side view",
+        "t": "p/t/ecom_E002_side.webp",
+        "i": "p/i/ecom_E002_side.webp",
+        "o": "o/p/ecom_E002_side.png"
+      },
+      {
+        "zh": "斜侧",
+        "en": "three-quarter view",
+        "t": "p/t/ecom_E002_diag.webp",
+        "i": "p/i/ecom_E002_diag.webp",
+        "o": "o/p/ecom_E002_diag.png"
+      }
+    ]
+  },
+  {
+    "id": "ecom_E003",
+    "no": "EC03",
+    "line": "电商穿搭",
+    "cat": "站姿",
+    "ja": "歩き出し・自然なウォーキング",
+    "zh": "抓拍迈步·动态行走",
+    "en": "mid-stride walking forward, arms swinging naturally, candid runway walk",
+    "lineEn": "e-commerce fashion, full body, solo",
+    "angles": [
+      {
+        "zh": "正面",
+        "en": "front view",
+        "t": "p/t/ecom_E003_front.webp",
+        "i": "p/i/ecom_E003_front.webp",
+        "o": "o/p/ecom_E003_front.png"
+      },
+      {
+        "zh": "俯拍",
+        "en": "high angle, from above",
+        "t": "p/t/ecom_E003_high.webp",
+        "i": "p/i/ecom_E003_high.webp",
+        "o": "o/p/ecom_E003_high.png"
+      },
+      {
+        "zh": "仰拍",
+        "en": "low angle, from below",
+        "t": "p/t/ecom_E003_low.webp",
+        "i": "p/i/ecom_E003_low.webp",
+        "o": "o/p/ecom_E003_low.png"
+      },
+      {
+        "zh": "侧面",
+        "en": "side view",
+        "t": "p/t/ecom_E003_side.webp",
+        "i": "p/i/ecom_E003_side.webp",
+        "o": "o/p/ecom_E003_side.png"
+      },
+      {
+        "zh": "斜侧",
+        "en": "three-quarter view",
+        "t": "p/t/ecom_E003_diag.webp",
+        "i": "p/i/ecom_E003_diag.webp",
+        "o": "o/p/ecom_E003_diag.png"
+      }
+    ]
+  },
+  {
+    "id": "ecom_E004",
+    "no": "EC04",
+    "line": "电商穿搭",
+    "cat": "扭身",
+    "ja": "振り返り・後ろ姿シルエット",
+    "zh": "回眸展示·侧背轮廓",
+    "en": "looking back over the shoulder, body turned three-quarters away, showing back silhouette",
+    "lineEn": "e-commerce fashion, full body, solo",
+    "angles": [
+      {
+        "zh": "正面",
+        "en": "front view",
+        "t": "p/t/ecom_E004_front.webp",
+        "i": "p/i/ecom_E004_front.webp",
+        "o": "o/p/ecom_E004_front.png"
+      },
+      {
+        "zh": "俯拍",
+        "en": "high angle, from above",
+        "t": "p/t/ecom_E004_high.webp",
+        "i": "p/i/ecom_E004_high.webp",
+        "o": "o/p/ecom_E004_high.png"
+      },
+      {
+        "zh": "仰拍",
+        "en": "low angle, from below",
+        "t": "p/t/ecom_E004_low.webp",
+        "i": "p/i/ecom_E004_low.webp",
+        "o": "o/p/ecom_E004_low.png"
+      },
+      {
+        "zh": "侧面",
+        "en": "side view",
+        "t": "p/t/ecom_E004_side.webp",
+        "i": "p/i/ecom_E004_side.webp",
+        "o": "o/p/ecom_E004_side.png"
+      },
+      {
+        "zh": "斜侧",
+        "en": "three-quarter view",
+        "t": "p/t/ecom_E004_diag.webp",
+        "i": "p/i/ecom_E004_diag.webp",
+        "o": "o/p/ecom_E004_diag.png"
+      }
+    ]
+  },
+  {
+    "id": "ecom_E005",
+    "no": "EC05",
+    "line": "电商穿搭",
+    "cat": "站姿",
+    "ja": "脚クロス立ち・鎖骨に手",
+    "zh": "交叉双腿·优雅显瘦",
+    "en": "ankles crossed standing pose, one hand lightly touching collarbone, slim silhouette",
+    "lineEn": "e-commerce fashion, full body, solo",
+    "angles": [
+      {
+        "zh": "正面",
+        "en": "front view",
+        "t": "p/t/ecom_E005_front.webp",
+        "i": "p/i/ecom_E005_front.webp",
+        "o": "o/p/ecom_E005_front.png"
+      },
+      {
+        "zh": "俯拍",
+        "en": "high angle, from above",
+        "t": "p/t/ecom_E005_high.webp",
+        "i": "p/i/ecom_E005_high.webp",
+        "o": "o/p/ecom_E005_high.png"
+      },
+      {
+        "zh": "仰拍",
+        "en": "low angle, from below",
+        "t": "p/t/ecom_E005_low.webp",
+        "i": "p/i/ecom_E005_low.webp",
+        "o": "o/p/ecom_E005_low.png"
+      },
+      {
+        "zh": "侧面",
+        "en": "side view",
+        "t": "p/t/ecom_E005_side.webp",
+        "i": "p/i/ecom_E005_side.webp",
+        "o": "o/p/ecom_E005_side.png"
+      },
+      {
+        "zh": "斜侧",
+        "en": "three-quarter view",
+        "t": "p/t/ecom_E005_diag.webp",
+        "i": "p/i/ecom_E005_diag.webp",
+        "o": "o/p/ecom_E005_diag.png"
+      }
+    ]
+  },
+  {
+    "id": "ecom_E006",
+    "no": "EC06",
+    "line": "电商穿搭",
+    "cat": "站姿",
+    "ja": "髪かき上げ・片手腰立ち",
+    "zh": "撩发抬臂·展示袖型",
+    "en": "one hand raised behind ear as if tucking hair, other hand resting on waist, showcasing sleeve and shoulder line",
+    "lineEn": "e-commerce fashion, full body, solo",
+    "angles": [
+      {
+        "zh": "正面",
+        "en": "front view",
+        "t": "p/t/ecom_E006_front.webp",
+        "i": "p/i/ecom_E006_front.webp",
+        "o": "o/p/ecom_E006_front.png"
+      },
+      {
+        "zh": "俯拍",
+        "en": "high angle, from above",
+        "t": "p/t/ecom_E006_high.webp",
+        "i": "p/i/ecom_E006_high.webp",
+        "o": "o/p/ecom_E006_high.png"
+      },
+      {
+        "zh": "仰拍",
+        "en": "low angle, from below",
+        "t": "p/t/ecom_E006_low.webp",
+        "i": "p/i/ecom_E006_low.webp",
+        "o": "o/p/ecom_E006_low.png"
+      },
+      {
+        "zh": "侧面",
+        "en": "side view",
+        "t": "p/t/ecom_E006_side.webp",
+        "i": "p/i/ecom_E006_side.webp",
+        "o": "o/p/ecom_E006_side.png"
+      },
+      {
+        "zh": "斜侧",
+        "en": "three-quarter view",
+        "t": "p/t/ecom_E006_diag.webp",
+        "i": "p/i/ecom_E006_diag.webp",
+        "o": "o/p/ecom_E006_diag.png"
+      }
+    ]
+  },
+  {
+    "id": "ecom_E007",
+    "no": "EC07",
+    "line": "电商穿搭",
+    "cat": "站姿",
+    "ja": "裾を軽くつまんで広げる立ち",
+    "zh": "轻提下摆·展示版型",
+    "en": "both hands lightly holding imaginary skirt or jacket hem out to the sides, showcasing garment cut",
+    "lineEn": "e-commerce fashion, full body, solo",
+    "angles": [
+      {
+        "zh": "正面",
+        "en": "front view",
+        "t": "p/t/ecom_E007_front.webp",
+        "i": "p/i/ecom_E007_front.webp",
+        "o": "o/p/ecom_E007_front.png"
+      },
+      {
+        "zh": "俯拍",
+        "en": "high angle, from above",
+        "t": "p/t/ecom_E007_high.webp",
+        "i": "p/i/ecom_E007_high.webp",
+        "o": "o/p/ecom_E007_high.png"
+      },
+      {
+        "zh": "仰拍",
+        "en": "low angle, from below",
+        "t": "p/t/ecom_E007_low.webp",
+        "i": "p/i/ecom_E007_low.webp",
+        "o": "o/p/ecom_E007_low.png"
+      },
+      {
+        "zh": "侧面",
+        "en": "side view",
+        "t": "p/t/ecom_E007_side.webp",
+        "i": "p/i/ecom_E007_side.webp",
+        "o": "o/p/ecom_E007_side.png"
+      },
+      {
+        "zh": "斜侧",
+        "en": "three-quarter view",
+        "t": "p/t/ecom_E007_diag.webp",
+        "i": "p/i/ecom_E007_diag.webp",
+        "o": "o/p/ecom_E007_diag.png"
+      }
+    ]
+  },
+  {
+    "id": "ecom_E008",
+    "no": "EC08",
+    "line": "电商穿搭",
+    "cat": "坐姿",
+    "ja": "ハイスツール座り・片脚伸ばし",
+    "zh": "高脚凳坐姿·单腿垂落",
+    "en": "perched on an invisible high stool, one leg extended down and one knee bent, hands resting on thighs",
+    "lineEn": "e-commerce fashion, full body, solo",
+    "angles": [
+      {
+        "zh": "正面",
+        "en": "front view",
+        "t": "p/t/ecom_E008_front.webp",
+        "i": "p/i/ecom_E008_front.webp",
+        "o": "o/p/ecom_E008_front.png"
+      },
+      {
+        "zh": "俯拍",
+        "en": "high angle, from above",
+        "t": "p/t/ecom_E008_high.webp",
+        "i": "p/i/ecom_E008_high.webp",
+        "o": "o/p/ecom_E008_high.png"
+      },
+      {
+        "zh": "仰拍",
+        "en": "low angle, from below",
+        "t": "p/t/ecom_E008_low.webp",
+        "i": "p/i/ecom_E008_low.webp",
+        "o": "o/p/ecom_E008_low.png"
+      },
+      {
+        "zh": "侧面",
+        "en": "side view",
+        "t": "p/t/ecom_E008_side.webp",
+        "i": "p/i/ecom_E008_side.webp",
+        "o": "o/p/ecom_E008_side.png"
+      },
+      {
+        "zh": "斜侧",
+        "en": "three-quarter view",
+        "t": "p/t/ecom_E008_diag.webp",
+        "i": "p/i/ecom_E008_diag.webp",
+        "o": "o/p/ecom_E008_diag.png"
+      }
+    ]
+  },
+  {
+    "id": "ecom_E009",
+    "no": "EC09",
+    "line": "电商穿搭",
+    "cat": "蹲姿",
+    "ja": "ストリートしゃがみ・片膝肘置き",
+    "zh": "潮牌微蹲·单膝点地",
+    "en": "streetwear asymmetric crouch, one knee raised with forearm resting on knee, other knee lower",
+    "lineEn": "e-commerce fashion, full body, solo",
+    "angles": [
+      {
+        "zh": "正面",
+        "en": "front view",
+        "t": "p/t/ecom_E009_front.webp",
+        "i": "p/i/ecom_E009_front.webp",
+        "o": "o/p/ecom_E009_front.png"
+      },
+      {
+        "zh": "俯拍",
+        "en": "high angle, from above",
+        "t": "p/t/ecom_E009_high.webp",
+        "i": "p/i/ecom_E009_high.webp",
+        "o": "o/p/ecom_E009_high.png"
+      },
+      {
+        "zh": "仰拍",
+        "en": "low angle, from below",
+        "t": "p/t/ecom_E009_low.webp",
+        "i": "p/i/ecom_E009_low.webp",
+        "o": "o/p/ecom_E009_low.png"
+      },
+      {
+        "zh": "侧面",
+        "en": "side view",
+        "t": "p/t/ecom_E009_side.webp",
+        "i": "p/i/ecom_E009_side.webp",
+        "o": "o/p/ecom_E009_side.png"
+      },
+      {
+        "zh": "斜侧",
+        "en": "three-quarter view",
+        "t": "p/t/ecom_E009_diag.webp",
+        "i": "p/i/ecom_E009_diag.webp",
+        "o": "o/p/ecom_E009_diag.png"
+      }
+    ]
+  },
+  {
+    "id": "ecom_E010",
+    "no": "EC10",
+    "line": "电商穿搭",
+    "cat": "前倾",
+    "ja": "少し前傾・上半身アングル",
+    "zh": "微倾靠近·半身穿搭展示",
+    "en": "upper body leaning slightly toward camera, one hand near chin, other arm relaxed, close lookbook framing",
+    "lineEn": "e-commerce fashion, upper body, solo",
+    "angles": [
+      {
+        "zh": "正面",
+        "en": "front view",
+        "t": "p/t/ecom_E010_front.webp",
+        "i": "p/i/ecom_E010_front.webp",
+        "o": "o/p/ecom_E010_front.png"
+      },
+      {
+        "zh": "俯拍",
+        "en": "high angle, from above",
+        "t": "p/t/ecom_E010_high.webp",
+        "i": "p/i/ecom_E010_high.webp",
+        "o": "o/p/ecom_E010_high.png"
+      },
+      {
+        "zh": "仰拍",
+        "en": "low angle, from below",
+        "t": "p/t/ecom_E010_low.webp",
+        "i": "p/i/ecom_E010_low.webp",
+        "o": "o/p/ecom_E010_low.png"
+      },
+      {
+        "zh": "侧面",
+        "en": "side view",
+        "t": "p/t/ecom_E010_side.webp",
+        "i": "p/i/ecom_E010_side.webp",
+        "o": "o/p/ecom_E010_side.png"
+      },
+      {
+        "zh": "斜侧",
+        "en": "three-quarter view",
+        "t": "p/t/ecom_E010_diag.webp",
+        "i": "p/i/ecom_E010_diag.webp",
+        "o": "o/p/ecom_E010_diag.png"
+      }
+    ]
+  }
+]

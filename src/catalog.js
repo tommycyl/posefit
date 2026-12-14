@@ -13,7 +13,7 @@
       slot: 'pose',
       accent: '#849dbb',
       filters: [['line', '系列'], ['cat', '分类'], ['ang', '角度']],
-      suggestions: ['站姿', '坐姿', '回头', '双手抱头', '可爱', '躺卧', '比心', '跪立'],
+      suggestions: ['电商穿搭', '站姿', '坐姿', '回头', '双手抱头', '可爱', '躺卧', '比心', '跪立'],
       keywords: 'pose sketch line 姿态 ポーズ',
     },
     {

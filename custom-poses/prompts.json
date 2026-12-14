@@ -1,0 +1,92 @@
+{
+  "style": "Clean black-and-white anatomical artist drawing mannequin line-art sketch on a pure solid #FFFFFF white background, 3:4 vertical portrait aspect ratio. Crisp medium-black outer ink contour lines with thin lighter-grey internal construction guide lines (crosshair on blank oval head, torso centerline, shoulder/elbow/wrist/hip/knee/ankle ball-joint rings, limb cross-contour rings). Completely featureless oval mannequin head (no face, no hair), completely nude mannequin body with NO clothing, NO shoes, NO accessories, NO furniture/stools/props, NO floor shadow, NO shading gradients, NO text/labels/watermarks.",
+  "angles": {
+    "front": "straight-on eye-level front view, centered in frame with comfortable white margins on all sides",
+    "high": "high-angle bird's-eye camera roughly 40 degrees overhead looking down at the exact same mannequin pose, centered with comfortable white margins",
+    "low": "low-angle worm's-eye camera roughly 30 degrees upward from near floor level looking up at the exact same mannequin pose, centered with comfortable white margins",
+    "side": "true 90-degree profile side view of the exact same mannequin pose, centered with comfortable white margins",
+    "diag": "45-degree three-quarter diagonal view of the exact same mannequin pose, centered with comfortable white margins"
+  },
+  "poses": [
+    {
+      "id": "ecom_E001",
+      "no": "EC01",
+      "zh": "叉腰翘腿·时尚站姿",
+      "en": "hand on hip, one leg stepped forward, fashion lookbook standing pose",
+      "framing": "full-body figure from head to toe completely inside frame",
+      "brief": "Full-body standing female-proportioned artist mannequin, right hand placed firmly on right hip, left arm relaxed slightly away from body, weight on right leg, left leg stepped slightly forward with knee softly bent and toe pointed slightly out, confident fashion lookbook S-line stance."
+    },
+    {
+      "id": "ecom_E002",
+      "no": "EC02",
+      "zh": "插兜微侧·自然街拍",
+      "en": "hands in pockets, weight shifted onto one hip, relaxed street lookbook stance",
+      "framing": "full-body figure from head to toe completely inside frame",
+      "brief": "Full-body standing female-proportioned artist mannequin in a relaxed street-style lookbook pose, both hands resting naturally at upper side hip height with elbows angled subtly outward (no pockets or trousers drawn), torso angled slightly, weight shifted onto left leg with right knee relaxed and right foot slightly forward."
+    },
+    {
+      "id": "ecom_E003",
+      "no": "EC03",
+      "zh": "抓拍迈步·动态行走",
+      "en": "mid-stride walking forward, arms swinging naturally, candid runway walk",
+      "framing": "full-body figure from head to toe completely inside frame",
+      "brief": "Full-body female-proportioned artist mannequin captured mid-stride walking forward, left foot stepping forward with heel down, right leg trailing behind with heel lifted, opposite arms swinging naturally in natural runway and e-commerce street walk motion."
+    },
+    {
+      "id": "ecom_E004",
+      "no": "EC04",
+      "zh": "回眸展示·侧背轮廓",
+      "en": "looking back over the shoulder, body turned three-quarters away, showing back silhouette",
+      "framing": "full-body figure from head to toe completely inside frame",
+      "brief": "Full-body female-proportioned artist mannequin with torso turned three-quarters away to showcase back garment silhouette, head turned back over the right shoulder looking toward the viewer, one hand lightly resting near lower hip, knees relaxed with one heel slightly lifted."
+    },
+    {
+      "id": "ecom_E005",
+      "no": "EC05",
+      "zh": "交叉双腿·优雅显瘦",
+      "en": "ankles crossed standing pose, one hand lightly touching collarbone, slim silhouette",
+      "framing": "full-body figure from head to toe completely inside frame",
+      "brief": "Full-body standing female-proportioned artist mannequin with right leg crossed gracefully in front of left ankle (toe lightly touching ground for slimming lookbook line), left arm relaxed down, right arm bent with fingers lightly touching near the collarbone/shoulder."
+    },
+    {
+      "id": "ecom_E006",
+      "no": "EC06",
+      "zh": "撩发抬臂·展示袖型",
+      "en": "one hand raised behind ear as if tucking hair, other hand resting on waist, showcasing sleeve and shoulder line",
+      "framing": "full-body figure from head to toe completely inside frame",
+      "brief": "Full-body standing female-proportioned artist mannequin with right arm raised gracefully and hand touching near the side/back of the head (tucking hair gesture opening the armpit and highlighting sleeve/shoulder silhouette), left hand resting softly on left waist, legs straight with slight hip shift."
+    },
+    {
+      "id": "ecom_E007",
+      "no": "EC07",
+      "zh": "轻提下摆·展示版型",
+      "en": "both hands lightly holding imaginary skirt or jacket hem out to the sides, showcasing garment cut",
+      "framing": "full-body figure from head to toe completely inside frame",
+      "brief": "Full-body standing female-proportioned artist mannequin with both elbows bent and hands pinched lightly outward at mid-thigh level as if holding out an imaginary dress or coat hem to display fabric drape (no skirt or garment drawn—pure nude mannequin), legs lightly apart with weight shifted subtly to one side."
+    },
+    {
+      "id": "ecom_E008",
+      "no": "EC08",
+      "zh": "高脚凳坐姿·单腿垂落",
+      "en": "perched on an invisible high stool, one leg extended down and one knee bent, hands resting on thighs",
+      "framing": "full-body figure from head to toe completely inside frame",
+      "brief": "Full-body female-proportioned artist mannequin perched upright as if sitting on an invisible studio high stool (do NOT draw any stool, chair, box, or floor line—mannequin sits on empty white space), left leg extended gracefully downward with toe pointed slightly, right knee bent higher with foot tucked back, hands resting naturally on lap/thighs."
+    },
+    {
+      "id": "ecom_E009",
+      "no": "EC09",
+      "zh": "潮牌微蹲·单膝点地",
+      "en": "streetwear asymmetric crouch, one knee raised with forearm resting on knee, other knee lower",
+      "framing": "full-body figure from head to toe completely inside frame",
+      "brief": "Full-body female-proportioned artist mannequin in a cool streetwear asymmetric squat/crouch, right knee raised upright with right forearm resting casually across the knee, left knee lowered close to the ground, left hand resting lightly downward near ankle/floor, torso upright and confident."
+    },
+    {
+      "id": "ecom_E010",
+      "no": "EC10",
+      "zh": "微倾靠近·半身穿搭展示",
+      "en": "upper body leaning slightly toward camera, one hand near chin, other arm relaxed, close lookbook framing",
+      "framing": "upper-body figure from mid-thigh/hips up to top of head inside frame",
+      "brief": "Upper-body female-proportioned artist mannequin leaning slightly forward toward the viewer for e-commerce top/collar showcase, head tilted slightly, right hand raised gently near chin/cheek, left shoulder relaxed and slightly angled back."
+    }
+  ]
+}

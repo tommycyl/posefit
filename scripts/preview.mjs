@@ -10,26 +10,56 @@ const engine = localEngine(process.env);
 
 const root = fileURLToPath(new URL('../src/', import.meta.url));
 const stagedPages = process.env.POSEWEAR_STAGING || fileURLToPath(new URL('../dist/', import.meta.url));
+const customPosesDir = process.env.POSEWEAR_CUSTOM_POSES ? path.resolve(process.env.POSEWEAR_CUSTOM_POSES) : fileURLToPath(new URL('../custom-poses/', import.meta.url));
 const release = new URL(publishedSite).origin;
 const media = 'https://pwimg.0vo.pro';
 const port = Number(process.env.PORT || 8787);
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml',
-  '.png':'image/png','.webmanifest':'application/manifest+json','.json':'application/json'};
+  '.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json','.json':'application/json'};
 const catalogs = catalogNames;
 let snapshot;
 const statNames = {poses:'pose',depths:'depth',costumes:'cos',anime:'ani',portraits:'por',expressions:'exp',
   hair:'hair',dynasties:'dyn',scenes:'scene',lights:'light',props:'prop',furniture:'furn'};
+async function hasFile(filePath) {
+  try { return (await fs.stat(filePath)).isFile(); } catch { return false; }
+}
+async function loadCustomPoses() {
+  let raw;
+  try { raw = await fs.readFile(path.join(customPosesDir, 'data.json'), 'utf8'); } catch (e) { if (e.code === 'ENOENT') return []; throw e; }
+  const entries = JSON.parse(raw);
+  if (!Array.isArray(entries)) return [];
+  const ready = [];
+  for (const pose of entries) {
+    const angles = [];
+    for (const ang of pose.angles || []) {
+      const okT = await hasFile(path.join(customPosesDir, 't', path.basename(ang.t)));
+      const okI = await hasFile(path.join(customPosesDir, 'i', path.basename(ang.i)));
+      const okO = await hasFile(path.join(customPosesDir, 'o', path.basename(ang.o)));
+      if (okT && okI && okO) angles.push({ ...ang, t: '/' + ang.t, o: '/' + ang.o });
+    }
+    if (angles.length) ready.push({ ...pose, angles });
+  }
+  return ready;
+}
 async function discover() {
   const index = await catalogIndex(process.env.POSEWEAR_CATALOG_URL || publishedSite);
   const data = new Map(), counts = {};
   for (let i = 0; i < catalogs.length; i += 4) {
     await Promise.all(catalogs.slice(i,i+4).map(async name => {
       const {text,items} = await readCatalog(index,name);
-      if (!items.length) throw new Error('Empty catalog: '+name);
-      const publicItems = items.filter(item => !item.a);
+      const customPoses = name === 'poses' ? await loadCustomPoses() : [];
+      let finalItems = items;
+      let finalText = text;
+      if (customPoses.length) {
+        const customIds = new Set(customPoses.map(p => p.id));
+        finalItems = [...customPoses, ...items.filter(item => !customIds.has(item.id))];
+        finalText = JSON.stringify(finalItems);
+      }
+      if (!finalItems.length) throw new Error('Empty catalog: '+name);
+      const publicItems = finalItems.filter(item => !item.a);
       const key = statNames[name];
-      if (key) counts[key] = [publicItems.length, items.length];
-      data.set(name,text);
+      if (key) counts[key] = [publicItems.length, finalItems.length];
+      data.set(name, finalText);
     }));
   }
   return {data,counts};
@@ -122,6 +152,15 @@ const server = http.createServer(async (req,res) => {
       } catch (error) {
         if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error;
       }
+    }
+    const customMatch = u.pathname.match(/^\/(?:p\/(t|i)|o\/(p))\/([a-zA-Z0-9._-]+\.(?:webp|png))$/);
+    if (customMatch) {
+      const folder = customMatch[1] || 'o';
+      const file = customMatch[3];
+      try {
+        const buf = await fs.readFile(path.join(customPosesDir, folder, file));
+        return res.writeHead(200, {'content-type': mime[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache'}).end(buf);
+      } catch (e) { if (e.code !== 'ENOENT') throw e; }
     }
     if (seoRoute || /^\/[pcareysltf]\/(?:m|i)\/[\w.%-]+\.webp$/.test(u.pathname)) {
       await remote(res,release+u.pathname,req.method);

@@ -16,6 +16,7 @@ import post
 
 # 素材目录：默认 ./assets-raw，可用环境变量 POSEWEAR_RAW 指定（见 scripts/fetch-assets.py）
 RAW_DIR = os.environ.get('POSEWEAR_RAW', 'assets-raw')
+CUSTOM_POSES_DIR = os.environ.get('POSEWEAR_CUSTOM_POSES', 'custom-poses')
 DIST_DIR = 'dist'
 # 分离部署：设 POSEWEAR_ASSET_HOST 后，缩略图与原图输出到 dist-assets（独立 Pages 站），主站文件数压回免费版上限内；不设则单站构建，行为不变
 ASSET_HOST = os.environ.get('POSEWEAR_ASSET_HOST', '').rstrip('/')
@@ -154,6 +155,30 @@ def _load_view_module(raw_dir, sub, prefix):
         item.update(it.get('extra') or {})
         out.append(item)
     return out
+
+
+def _load_custom_poses(custom_dir):
+    data_path = os.path.join(custom_dir, 'data.json')
+    if not os.path.isfile(data_path):
+        return [], []
+    with open(data_path, encoding='utf-8') as fh:
+        entries = json.load(fh)
+    ready = []
+    copy_jobs = []
+    for pose in entries:
+        angles = []
+        for ang in pose.get('angles', []):
+            t_src = os.path.join(custom_dir, 't', os.path.basename(ang['t']))
+            i_src = os.path.join(custom_dir, 'i', os.path.basename(ang['i']))
+            o_src = os.path.join(custom_dir, 'o', os.path.basename(ang['o']))
+            if os.path.isfile(t_src) and os.path.isfile(i_src) and os.path.isfile(o_src):
+                angles.append(ang)
+                copy_jobs.append((t_src, 'asset', ang['t']))
+                copy_jobs.append((i_src, 'dist', ang['i']))
+                copy_jobs.append((o_src, 'asset', ang['o']))
+        if angles:
+            ready.append({**pose, 'angles': angles})
+    return ready, copy_jobs
 
 
 def _copy_new_module(raw_dir, dist_dir, asset_root, sub, items):
@@ -327,8 +352,13 @@ def main(argv=None):
     for filename in os.listdir('src'):
         shutil.copy('src/' + filename, dist_dir)
 
-    # 安全内容排在前面（默认落地页无露骨内容）
-    poses_list = sorted(poses.values(), key=lambda p: p.get('a', 0))
+    custom_poses, custom_pose_copies = _load_custom_poses(CUSTOM_POSES_DIR)
+    for cp in custom_poses:
+        poses[cp['id']] = cp
+    custom_ids = {cp['id'] for cp in custom_poses}
+
+    # 安全内容排在前面（默认落地页无露骨内容），自定义电商姿势置于安全条目最前
+    poses_list = sorted(poses.values(), key=lambda p: (p.get('a', 0), 0 if p['id'] in custom_ids else 1))
 
     # CharaDB 服装 440 条并入动画服装（元数据自存、图片热链原站，见 scripts/prep-modules.py）
     cdb_path = f'{raw_dir}/charadb/outfits.json'
@@ -474,6 +504,11 @@ def main(argv=None):
 
     for sub, items in new_modules:
         _copy_new_module(raw_dir, dist_dir, asset_root, sub, items)
+
+    for src_file, tier, rel_dest in custom_pose_copies:
+        dest = f'{asset_root if tier == "asset" else dist_dir}/{rel_dest}'
+        if not os.path.exists(dest):
+            shutil.copyfile(src_file, dest)
 
     # 深度姿势：只解析素材包里的文本，热链包不复制图片（见 depthpack.py）
     depth_cat = depthpack.catalog()

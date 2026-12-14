@@ -526,6 +526,7 @@
     "斜侧面": ["Three-quarter","斜め","Ba phần tư","Üç çeyrek"],
     "上半身": ["Upper body","上半身","Nửa thân trên","Üst gövde"],
     "全身·标准": ["Full body","全身・標準","Toàn thân","Tam boy"],
+    "电商穿搭": ["E-commerce fashion","EC・アパレル","Thời trang TMĐT","E-ticaret moda"],
     "全身·性感": ["Full body · mature","全身・成人向け","Toàn thân · gợi cảm","Tam boy · yetişkin"],
     "双人互动": ["Two people","2人","Hai người","İki kişi"],
     "躺卧": ["Lying down","横たわり","Nằm","Yatar pozisyon"],
