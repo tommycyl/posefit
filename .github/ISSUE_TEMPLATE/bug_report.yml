@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        感谢反馈！提交前请先确认访问的是唯一官方地址 **https://posewear.pages.dev/**（或本地 `npm start`）。
+        感谢反馈！请说明访问方式（本地 `npm start` 或自部署地址）及复现步骤。
         > **安全提醒**：请勿在截图、日志或正文中粘贴你的 API Key！
 
   - type: dropdown

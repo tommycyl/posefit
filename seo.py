@@ -329,7 +329,7 @@ def run(ctx):
             f'<a href="{prefix}/costume/">{LABELS[lang]["costume"]}</a>'
             f'<a href="{prefix}/anime/">{LABELS[lang]["anime"]}</a>'
             f'<a href="{prefix}/portrait/">{LABELS[lang]["portrait"]}</a>'
-            f'<a href="https://github.com/tommycyl/posewear" target="_blank" rel="noopener">GitHub</a>'
+            f'<a href="https://github.com/tommycyl/posefit" target="_blank" rel="noopener">GitHub</a>'
             f'{switch}</nav>'
         )
         default_foot = (
@@ -724,7 +724,7 @@ def run(ctx):
         f'</div>'
     )
     en_credit = (
-        'The code is open source (MIT, <a href="https://github.com/tommycyl/posewear">GitHub</a>). '
+        'The code is open source (MIT, <a href="https://github.com/tommycyl/posefit">GitHub</a>). '
         'Pose and outfit images come from AI Pose Gallery / AI Costume Gallery by <a href="https://x.com/giaaibusi">@giaaibusi</a> — '
         'no license is stated, so ask the author before reuse. Portraits come from AI Portrait Gallery by '
         f'<a href="https://x.com/agi_aibusi">@agi_aibusi</a> under <a href="{CC0_URL}" rel="license">CC0 1.0</a>.'

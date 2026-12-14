@@ -1,13 +1,17 @@
 {
-  "name": "posewear",
+  "name": "posefit",
   "private": true,
-  "description": "衣姿 PoseWear：姿势、服装、人像参考图库与 AI 试穿工作台",
+  "description": "posefit：视觉参考图库与 AI 试穿/生图工作台（基于 PoseWear 二次开发）",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tommycyl/posefit.git"
+  },
   "scripts": {
     "build": "python3 build.py",
     "serve": "python3 -m http.server 8787 -d dist",
     "test": "node tests/run.mjs",
-    "deploy": "python3 tests/check_csp.py \"${POSEWEAR_STAGING:?Set POSEWEAR_STAGING to a fresh staging copy}\" && cd \"$POSEWEAR_STAGING\" && wrangler pages deploy . --project-name posewear --branch main",
+    "deploy": "python3 tests/check_csp.py \"${POSEWEAR_STAGING:?Set POSEWEAR_STAGING to a fresh staging copy}\" && cd \"$POSEWEAR_STAGING\" && wrangler pages deploy . --project-name posefit --branch main",
     "start": "node scripts/preview.mjs",
     "mcp": "node mcp/server.mjs",
     "test:offline": "node tests/run.mjs --offline"

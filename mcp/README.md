@@ -20,7 +20,7 @@ codex mcp add posewear -- node "$PWD/mcp/server.mjs"
   "mcpServers": {
     "posewear": {
       "command": "node",
-      "args": ["/absolute/path/to/posewear/mcp/server.mjs"]
+      "args": ["/absolute/path/to/posefit/mcp/server.mjs"]
     }
   }
 }
