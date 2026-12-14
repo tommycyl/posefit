@@ -55,8 +55,14 @@ async function run() {
     await card.locator('.phk').press('Enter');
     await page.locator('#lbSide .acts [data-x=try]').press('Enter');
     await page.waitForFunction(() => APP.st.tab === 'studio' && WB._W.garments.length === 1);
+    await page.click('#navCommands');
+    assert.ok(await page.locator('#cmdPal').isVisible());
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'navCommands');
     await page.locator('#libraryMenu summary').click();
     await page.locator('.tabs [data-tab=costume]').click();
+    await page.locator('#q').waitFor();
+    assert.ok(await page.locator('#navCommands').isHidden());
     assert.ok(await page.locator('#trayFab').isVisible());
 
     await page.locator('#batchBtn').click();

@@ -111,31 +111,23 @@
     }
 
     // Header brand mark + title + metadata
-    const ac = dark ? '#ff3b57' : '#ff2442';
     const ink = dark ? '#f2f2f2' : '#111111';
     const mu = dark ? '#9a9a9e' : '#666666';
     const cardBg = dark ? '#1e1e22' : '#ffffff';
     const lineCol = dark ? '#323236' : '#e4e4e7';
 
-    ctx.fillStyle = ac;
-    ctx.beginPath();
-    ctx.arc(padX + 14, 35, 4.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = ac;
-    ctx.lineWidth = 3.2;
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(padX + 14, 42);
-    ctx.lineTo(padX + 3, 55);
-    ctx.lineTo(padX + 25, 55);
-    ctx.closePath();
-    ctx.stroke();
-
     ctx.fillStyle = ink;
+    ctx.save();
+    ctx.translate(padX, 31);
+    ctx.scale(28 / 64, 28 / 64);
+    for (const path of document.querySelectorAll('.brand .mark path')) {
+      ctx.fill(new Path2D(path.getAttribute('d')), path.getAttribute('fill-rule') || 'nonzero');
+    }
+    ctx.restore();
     ctx.font = `700 22px ${sans}`;
     ctx.textBaseline = 'middle';
-    ctx.fillText('PoseWear', padX + 36, 46);
-    const brandW = ctx.measureText('PoseWear').width;
+    ctx.fillText('posefit', padX + 36, 46);
+    const brandW = ctx.measureText('posefit').width;
     ctx.fillStyle = mu;
     ctx.font = `500 16px ${sans}`;
     ctx.fillText('·  ' + t('参考画板'), padX + 48 + brandW, 47);
@@ -267,7 +259,7 @@
     if (promptSnippet) ctx.fillText(promptSnippet, padX, fy + 12);
     ctx.textAlign = 'right';
     ctx.font = `600 13px ${sans}`;
-    ctx.fillText('posewear.pages.dev', width - padX, fy + 12);
+    ctx.fillText('posefit', width - padX, fy + 12);
 
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     return { blob, extSkipped, now };

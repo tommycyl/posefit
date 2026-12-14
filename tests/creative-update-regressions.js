@@ -348,6 +348,25 @@ async function run() {
     await page.locator('#wbScene [data-rm=other]').click();
     assert.equal(await page.locator('#wbHair .pick').count(), 0);
     assert.equal(await page.locator('#wbScene .pick').count(), 0);
+
+    // 3d. Custom pose upload button, pick-more reveal, EN/ZH prompt output, wbSel safety, removal
+    const beforePoseCount = await page.locator('#wbPo .pick').count();
+    await page.setInputFiles('#wbPoseFile', { name: 'dynamic-leap.png', mimeType: 'image/png', buffer: samplePng });
+    await page.waitForFunction(n => document.querySelectorAll('#wbPo .pick').length === n, beforePoseCount + 1);
+    assert.ok(await page.locator('.pose-step .pick-more').isVisible(), 'Pose pick-more button should be visible once a pose is present');
+    const enPosePrompt = await page.locator('#wbPrompt').inputValue();
+    assert.match(enPosePrompt, /Pose: .*pose reference/i);
+    assert.doesNotMatch(enPosePrompt, /pose reference\):\s*\./i, 'Uploaded pose prompt must not have dangling colon');
+    assert.match(enPosePrompt, /Match the body posture, weight, orientation and limb placement from the uploaded pose reference image\./i);
+    await page.locator('#studio [data-pl=zh]').click();
+    const zhPosePrompt = await page.locator('#wbPrompt').inputValue();
+    assert.match(zhPosePrompt, /姿势：.*姿势参考图/);
+    assert.match(zhPosePrompt, /按上传的姿势参考图还原身体姿态、重心、朝向和四肢位置。/);
+    await page.locator('#studio [data-pl=en]').click();
+    const savedPoseKeys = await page.evaluate(() => JSON.parse(localStorage.wbSel || '{}').p || []);
+    assert.ok(savedPoseKeys.every(entry => typeof entry[0] === 'string' && entry[0].length > 0), 'wbSel.p must exclude local pose file uploads');
+    await page.locator('#wbPo [data-rm=pose]').last().click();
+    assert.equal(await page.locator('#wbPo .pick').count(), beforePoseCount);
     console.log('PASS Independent Hair & Scene sections (custom uploads, canonical order, EN/ZH prompts, removal, persistence safety)');
 
     // 4. Named Character & Scene Recipes (Save, Persist, Keep-Current-Pose Swap, Full Load, Delete+Undo, JSON Import)

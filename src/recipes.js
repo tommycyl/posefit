@@ -221,10 +221,10 @@
   function exportJson() {
     if (!recipes.length) return window.APP?.toast('还没有已保存的方案');
     const blob = new Blob(
-      [JSON.stringify({ app: '衣姿 PoseWear', type: 'studio-recipes', exportedAt: new Date().toISOString(), recipes }, null, 2)],
+      [JSON.stringify({ app: 'posefit', type: 'studio-recipes', exportedAt: new Date().toISOString(), recipes }, null, 2)],
       { type: 'application/json' }
     );
-    window.X?.dl?.(blob, `posewear-recipes-${new Date().toISOString().slice(0, 10)}.json`);
+    window.X?.dl?.(blob, `posefit-recipes-${new Date().toISOString().slice(0, 10)}.json`);
     window.APP?.toast(`已导出 ${recipes.length} 个方案`);
   }
 

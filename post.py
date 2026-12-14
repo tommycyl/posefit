@@ -55,7 +55,7 @@ BASE_CSS = (
     '@media(prefers-color-scheme:dark){:root:not([data-theme]){' + DARK_TOKENS + '}}'
     'body{margin:0;font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper)}a{color:inherit}\n'
     'header{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--edge)}header a{text-decoration:none;font-weight:700;display:flex;align-items:center;gap:8px}\n'
-    '.mk{width:26px;height:26px;color:#ff2442;display:grid;place-items:center}.mk svg{width:26px;height:26px}\n'
+    '.mk{width:26px;height:26px;color:var(--ink);display:grid;place-items:center}.mk svg{width:26px;height:26px}\n'
     'main{max-width:1040px;margin:0 auto;padding:24px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}\n'
     '@media(max-width:760px){main{grid-template-columns:1fr}}\n'
     '.im img{width:100%;height:auto;border-radius:16px;background:var(--surface);display:block}\n'
@@ -69,9 +69,9 @@ BASE_CSS = (
 )
 
 LOGO = (
-    '<span class="mk"><svg viewBox="0 0 32 32" aria-hidden="true">'
-    '<circle cx="16" cy="6.6" r="4" fill="currentColor"/>'
-    '<path d="M16 13.4 3.4 25.6h25.2z" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/>'
+    '<span class="mk" aria-hidden="true"><svg viewBox="0 0 64 64" fill="currentColor">'
+    '<path d="M32 9a7 7 0 1 0 14 0 7 7 0 1 0-14 0Z"/>'
+    '<path d="M6 14Q23 24 56 14L59 20Q45 28 37 29L35 34L52 32L47 42L30 44L22 60H8L23 30Q10 28 3 20Z"/>'
     '</svg></span>'
 )
 
@@ -193,11 +193,11 @@ def run(ctx):
     not_found_html = (
         '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<title>页面不存在 | 衣姿 PoseWear</title><meta name="robots" content="noindex">'
+        '<title>页面不存在 | posefit</title><meta name="robots" content="noindex">'
         f'<link rel="icon" href="/favicon.svg" type="image/svg+xml">{theme_head}<style>{BASE_CSS}\n'
         '.nf{max-width:480px;margin:12vh auto;text-align:center;padding:0 20px}'
         '.nf b{font-size:64px;color:#d81b3a;display:block;line-height:1}</style></head><body>'
-        f'<header><a href="/">{LOGO}衣姿 PoseWear</a></header>'
+        f'<header><a href="/">{LOGO}posefit</a></header>'
         '<div class="nf"><b>404</b><h1>这个页面不存在</h1>'
         '<p class="mu">链接可能写错了，或者内容已经调整。</p>'
         '<a class="go" href="/">回到首页</a><a class="go secondary" href="/#costume">看看服装库</a></div></body></html>'

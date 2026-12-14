@@ -165,10 +165,11 @@ self.PoseWearImageProviders = (() => {
     }
     const reply = await request(job.settings, path, options);
     const data = await parseReply(reply, job);
-    const id = data?.data?.[0]?.task_id || data?.data?.task_id || data?.task_id;
+    const info = data?.data?.[0] ?? data?.data;
+    const id = info?.task_id || info?.taskId || data?.task_id || data?.taskId;
     if (!id) return data;
     try {
-      return await pollTask(job, id);
+      return await pollTask(job, String(id));
     } catch (error) {
       // Once the service has accepted a task, a failed status check must never trigger another POST.
       error.submitted = true;
@@ -395,6 +396,8 @@ self.PoseWearImageProviders = (() => {
   }
 
   function execute(job) {
+    // A restored task may only query the original provider, never submit another image.
+    if (job.resumeTaskId) return pollTask(job, job.resumeTaskId).then(blob => ({ blob }));
     switch (protocol(job.settings)) {
       case 'local': return generateLocal(job);
       case 'gemini': return generateGemini(job);

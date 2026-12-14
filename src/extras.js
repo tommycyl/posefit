@@ -238,9 +238,9 @@
         for (const it of local.slice(0, 60)) {
           const resp = await fetch(A.big(it));
           if (!resp.ok) throw Error(resp.status);
-          files.push({ name: `posewear-${it.type}-${it.id}.webp`, blob: await resp.blob() });
+          files.push({ name: `posefit-${it.type}-${it.id}.webp`, blob: await resp.blob() });
         }
-        window.X.dl(await makeZip(files), `posewear-${A.st.tab}-${files.length}.zip`);
+        window.X.dl(await makeZip(files), `posefit-${A.st.tab}-${files.length}.zip`);
         A.toast(
           `已打包 ${files.length} 张` +
             (local.length > 60 ? '（单次最多 60 张）' : '') +
@@ -402,7 +402,7 @@
     if (btn.dataset.x === 'dlx') {
       try {
         const [blob, it] = await fetchCurrentBlob();
-        dl(blob, `posewear-${it.type}-${it.id}.webp`);
+        dl(blob, `posefit-${it.type}-${it.id}.webp`);
         A.toast('已开始下载');
       } catch {
         A.toast('下载失败');

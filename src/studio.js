@@ -232,7 +232,8 @@
   function poseGroups(poses) {
     const groups = [];
     for (const ref of poses) {
-      const item = A.ITEMS[ref.k];
+      const item = ref.k ? A.ITEMS[ref.k] : null;
+      if (!item) { groups.push([ref]); continue; }
       const mate = A.poseCounterpart(item, ref.ai ?? item.ai);
       const partner = mate && groups.find(group => {
         const first = group[0];
@@ -259,28 +260,37 @@
 
   function poseInstructions(groups, poseNumbers, en, sheet) {
     const roleOf = ref => {
-      const depth = A.ITEMS[ref.k].type === 'depth';
-      const kind = en ? (depth ? 'depth map' : 'pose sketch') : (depth ? '深度图' : '姿势线稿');
+      const item = ref.k ? A.ITEMS[ref.k] : null;
+      const kind = !item
+        ? (en ? 'pose reference' : '姿势参考图')
+        : item.type === 'depth'
+          ? (en ? 'depth map' : '深度图')
+          : (en ? 'pose sketch' : '姿势线稿');
       return en ? `${poseNumbers.get(ref)} (${kind})` : `${poseNumbers.get(ref)}（${kind}）`;
     };
     const details = groups.map((group, idx) => {
       const refs = group.map(roleOf).join(en ? ' + ' : '＋');
       const desc = poseDesc(group[0], en);
-      const pairing = group.length === 2
-        ? (en ? ' together show the same pose and camera angle: ' : '对应同一动作和机位：')
-        : (en ? ': ' : '：');
-      return (sheet ? `(${idx + 1}) ` : '') + refs + pairing + desc;
+      const body = desc
+        ? refs + (group.length === 2
+            ? (en ? ' together show the same pose and camera angle: ' : '对应同一动作和机位：')
+            : (en ? ': ' : '：')) + desc
+        : refs;
+      return (sheet ? `(${idx + 1}) ` : '') + body;
     });
     const prefix = en
       ? (sheet ? `Pose: draw ${groups.length} panels in one image, one per pose, with the same subject and outfit, even spacing and no text. ` : 'Pose: ')
       : (sheet ? `姿势：在同一张图中画 ${groups.length} 格，每格对应一个姿势，人物与服装保持一致，均匀留白，不写文字。` : '姿势：');
-    const types = new Set(groups.flat().map(ref => A.ITEMS[ref.k].type));
+    const types = new Set(groups.flat().map(ref => (ref.k ? A.ITEMS[ref.k]?.type : 'custom')));
     const guides = [];
     if (types.has('pose')) {
       guides.push(en ? 'Use the sketch for body posture, weight and limb placement. Omit its guide lines.' : '按线稿还原身体姿态、重心和四肢位置，省略辅助线。');
     }
     if (types.has('depth')) {
       guides.push(en ? 'Use the depth map for near/far relationships and occlusion. Render natural colors and lighting.' : '按深度图还原肢体前后关系和遮挡，成图使用自然色彩与光照。');
+    }
+    if (types.has('custom')) {
+      guides.push(en ? 'Match the body posture, weight, orientation and limb placement from the uploaded pose reference image.' : '按上传的姿势参考图还原身体姿态、重心、朝向和四肢位置。');
     }
     return prefix + details.join(en ? '; ' : '；') + (en ? '. ' : '。') + guides.join(en ? ' ' : '');
   }
@@ -617,7 +627,7 @@
       });
       if (!blob) throw Error('PNG 导出失败');
       if (opts.download !== false && window.X?.dl) {
-        window.X.dl(blob, `posewear-board-${stamp(now)}.png`);
+        window.X.dl(blob, `posefit-board-${stamp(now)}.png`);
         toast(extSkipped ? '已导出参考拼图 PNG（外链图已标出）' : '已导出参考拼图 PNG');
       }
       return blob;
@@ -901,7 +911,7 @@
     SV('wbSel', {
       r: W.persons.filter(p => p.k).map(p => p.k),
       g: W.garments.filter(g => g.kind === 'lib').map(g => (g.ai == null ? g.k : [g.k, g.ai])),
-      p: W.poses.map(p => [p.k, p.ai]),
+      p: W.poses.filter(p => p.kind !== 'file' && p.k).map(p => [p.k, p.ai]),
       e: W.exprs.map(e => [e.k, e.ai]),
       x: W.extraRefs.filter(x => x.kind !== 'file' && x.k).map(x => [x.k, x.ai]),
     });
@@ -973,6 +983,27 @@
     render();
   });
 
+  const addPoseFiles = trackUploads(async fileList => {
+    const files = [...fileList].filter(f => /^image\//.test(f.type));
+    if (!files.length) return toast('请选择图片文件');
+    for (const file of files) {
+      if (W.poses.length >= 6) {
+        toast('最多选择 6 张姿势参考图');
+        break;
+      }
+      const url = URL.createObjectURL(file);
+      try {
+        const result = await toJpeg(url, 1280);
+        W.poses.push(fileItem(result.blob, file.name, 'pose'));
+      } catch {
+        toast('无法读取姿势图');
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+    render();
+  });
+
   const addExtraFiles = trackUploads(async (fileList, type) => {
     const files = [...fileList].filter(f => /^image\//.test(f.type));
     if (!files.length) return toast('请选择图片文件');
@@ -1004,11 +1035,13 @@
   };
   bindDrop($('.person-step'), addPersons);
   bindDrop($('.garment-step'), addGarmentFiles);
+  bindDrop($('.pose-step'), addPoseFiles);
   bindDrop($('.hair-step'), files => addExtraFiles(files, 'hair'));
   bindDrop($('.scene-step'), files => addExtraFiles(files, 'scene'));
 
   $('#wbFile').onchange = e => { addPersons(e.target.files); e.target.value = ''; };
   $('#wbGFile').onchange = e => { addGarmentFiles(e.target.files); e.target.value = ''; };
+  if ($('#wbPoseFile')) $('#wbPoseFile').onchange = e => { addPoseFiles(e.target.files); e.target.value = ''; };
   if ($('#wbHairFile')) $('#wbHairFile').onchange = e => { addExtraFiles(e.target.files, 'hair'); e.target.value = ''; };
   if ($('#wbSceneFile')) $('#wbSceneFile').onchange = e => { addExtraFiles(e.target.files, 'scene'); e.target.value = ''; };
   for (const label of $$('.upload-link')) {
@@ -1149,7 +1182,7 @@
     if (fmt === 'json') {
       return JSON.stringify(
         {
-          app: 'PoseWear',
+          app: 'posefit',
           mode: W.mode,
           aspectRatio: ar,
           style: W.style,
@@ -1177,6 +1210,7 @@
     for (const p of W.poses) {
       const it = p.k && A.ITEMS[p.k];
       if (it) parts.push(A.prompt({ ...it, ai: p.ai ?? it.ai }, 'en'));
+      else parts.push('custom pose from reference image');
     }
     for (const e of W.exprs) {
       const it = e.k && A.ITEMS[e.k];
@@ -1869,6 +1903,58 @@
   let total = 1;
   const pending = [];
   let nextBatchId = 0;
+  // One durable row per image, including images in a multi-pose batch. Only the
+  // live queue holds credentials and upload blobs while a task is pending.
+  const liveTasks = new Map();
+  const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), n => n.toString(16).padStart(2, '0')).join('');
+  const tabId = (() => {
+    try { return sessionStorage.pfTaskTab ||= newId(); } catch { return newId(); }
+  })();
+  let lastTime = 0;
+  function newTask(batch, job, settings) {
+    lastTime = Math.max(lastTime + .001, Date.now() + Math.random());
+    return {
+      t: lastTime, localId: 'pf-' + newId(), owner: tabId,
+      prov: settings.prov, model: modelOf(settings), mode: batch.mode,
+      label: job.label, prompt: job.prompt, orig: job.soft ? job.original : null,
+      neutral: job.soft, ratio: batch.ar, lang: batch.lang,
+    };
+  }
+
+  function taskOrigin(settings) {
+    try { return new URL(settings.base || PROV[settings.prov].base).origin; }
+    catch { return ''; }
+  }
+
+  function taskChanged() {
+    const badge = $('#taskCount');
+    badge.hidden = !liveTasks.size;
+    badge.textContent = liveTasks.size || '';
+    const first = liveTasks.values().next().value;
+    $('#wbTaskLink').title = first?.taskId || first?.localId || '';
+    window.HIS?.tasksChanged();
+  }
+
+  function track(task, state) {
+    task.taskState = state;
+    if (state === 'queued' || state === 'running') liveTasks.set(task.t, task);
+    else liveTasks.delete(task.t);
+    // Snapshot now, before the next queue transition. A storage error must not stop generation.
+    save({ ...task }).catch(() => toast('无法保存任务记录，请检查浏览器存储权限'));
+    taskChanged();
+  }
+
+  function resumeTask(task) {
+    if (!task.taskId || task.after || liveTasks.has(task.t) || task.taskState === 'expired') return;
+    if (!configured() || cfg.prov !== task.prov || !task.origin || taskOrigin(cfg) !== task.origin) {
+      toast('请先切换到原来的服务商和 API 地址');
+      return;
+    }
+    const job = { prompt: task.prompt, original: task.orig || task.prompt, set: [], soft: task.neutral, label: task.label };
+    const batch = { jobs: [job], mode: task.mode, ar: task.ratio, lang: task.lang,
+      persons: [], garments: [], exprs: [], extraRefs: [] };
+    return submit({ quick: true, retry: batch, resume: { ...task, owner: tabId } });
+  }
 
   const stage = text => { $('#wbStage1').textContent = text; };
 
@@ -1901,8 +1987,11 @@
   function settle(entry) {
     const { outcome } = entry;
     entry.state = outcome.cancelled ? 'cancelled' : outcome.errs.length ? 'failed' : 'completed';
+    for (const task of entry.tasks) {
+      if (liveTasks.has(task.t)) track(task, outcome.cancelled ? 'cancelled' : 'failed');
+    }
     // Retaining a handle should not retain credentials or a second copy of the draft.
-    entry.settings = entry.batch = entry.opts = entry.controller = null;
+    entry.settings = entry.batch = entry.opts = entry.controller = entry.tasks = null;
     entry.resolve(outcome);
   }
 
@@ -1962,7 +2051,8 @@
       const prompt = soft ? neutralize(original, state.pl) : original;
       const label = poseGroups(set)
         .map(([ref]) => {
-          const item = A.ITEMS[ref.k];
+          const item = ref.k ? A.ITEMS[ref.k] : null;
+          if (!item) return ref.name || '自定义姿势';
           const view = item.angles[ref.ai ?? item.ai];
           return `${item.zh} · ${view.zh}`;
         })
@@ -1987,7 +2077,7 @@
     return {
       persons: batch.persons.map((p, i) => ({ k: p.k, w: p.w, h: p.h, ...(i ? { blob: imgs[i] } : {}) })),
       garments: batch.garments.map(g => (g.kind === 'file' ? { name: g.name, blob: g.blob } : ref(g))),
-      poses: job.set.map(ref),
+      poses: job.set.map(p => (p.kind === 'file' ? { kind: 'file', type: 'pose', name: p.name, blob: p.blob } : ref(p))),
       exprs: batch.exprs.map(ref),
       extraRefs: batch.extraRefs.map(x => (x.kind === 'file' ? { kind: 'file', type: x.type, name: x.name, blob: x.blob } : ref(x))),
       ar: batch.ar,
@@ -2010,10 +2100,12 @@
     if (invalid) { outcome.errs.push(Error(invalid)); cfgOpen(); msg(invalid, 1); return rejected(); }
     const entry = {
       batch, opts, outcome, settings: { ...cfg }, controller: new AbortController(), state: 'queued',
+      tasks: opts.resume ? [opts.resume] : batch.jobs.map(job => newTask(batch, job, cfg)),
     };
+    for (const task of entry.tasks) track(task, 'queued');
     const result = new Promise(resolve => { entry.resolve = resolve; });
     const handle = {
-      id: ++nextBatchId, result,
+      id: ++nextBatchId, result, taskIds: entry.tasks.map(task => task.localId),
       get state() { return entry.state; },
       cancel: () => cancelBatch(entry),
     };
@@ -2025,7 +2117,7 @@
 
   const run = opts => submit(opts).result;
 
-  async function executeBatch({ batch, settings, controller, opts, outcome }) {
+  async function executeBatch({ batch, settings, controller, opts, outcome, tasks }) {
     const signal = controller.signal;
     if (!opts.quick) {
       retryBatch = null;
@@ -2049,7 +2141,9 @@
     let next = 0;
     const worker = async () => {
       while (next < batch.jobs.length && !signal.aborted) {
+        const task = tasks[next];
         const job = batch.jobs[next++];
+        track(task, 'running');
         try {
           const items = [...batch.persons, ...batch.garments, ...job.set, ...batch.exprs, ...batch.extraRefs];
           const imgs = await Promise.all(items.map(imageFor));
@@ -2060,12 +2154,13 @@
           const request = new AbortController();
           const cancel = () => request.abort();
           signal.addEventListener('abort', cancel, { once: true });
-          let timedOut = false, taskId;
+          let timedOut = false, taskId = opts.resume?.taskId;
           let result;
           const timeout = () => { timedOut = true; request.abort(); };
-          let timer = setTimeout(timeout, window.__TMO || 180000);
+          let timer = setTimeout(timeout, window.__TMO || (taskId ? 600000 : 180000));
           try {
             result = await generateImage({
+              resumeTaskId: taskId,
               images: imgs,
               prompt: job.prompt,
               signal: request.signal,
@@ -2073,6 +2168,11 @@
               settings,
               onTask(id) {
                 taskId = id;
+                if (!settings.key || !id.includes(settings.key)) {
+                  task.taskId = id;
+                  task.origin = taskOrigin(settings);
+                  track(task, 'running');
+                }
                 clearTimeout(timer);
                 timer = setTimeout(timeout, window.__TMO || 600000);
                 stage('正在查询生图任务…');
@@ -2099,27 +2199,29 @@
           }
 
           if (result.warn) warnings.add(result.warn);
+          const { taskState, owner, origin, ...metadata } = task;
           const rec = {
-            t: Date.now() + Math.random(),
-            prov: settings.prov,
-            model: modelOf(settings),
-            prompt: job.prompt,
-            orig: job.soft ? job.original : null,
-            neutral: job.soft,
-            mode: batch.mode,
-            label: job.label,
+            ...metadata, completedAt: Date.now(),
             before: batch.persons.length ? imgs[0] : null,
             after: result.blob,
-            inputs: recordInputs(batch, job, imgs),
+            inputs: opts.resume ? null : recordInputs(batch, job, imgs),
           };
           outcome.got.push(rec);
-          try { await save(rec); } catch { outcome.unsaved++; }
+          try {
+            await save(rec);
+            liveTasks.delete(task.t);
+            taskChanged();
+          } catch {
+            outcome.unsaved++;
+            track(task, 'unsaved');
+          }
           if (!opts.quick) {
             setResults([...retained, ...outcome.got]);
             show(W.results.length - 1);
           }
         } catch (error) {
           if (signal.aborted) break;
+          track(task, 'failed');
           error.sent = job.prompt;
           outcome.errs.push(error);
           failed.push(job);
@@ -2133,7 +2235,7 @@
     await Promise.all(Array.from({ length: Math.min(2, batch.jobs.length) }, worker));
     outcome.cancelled = signal.aborted;
     if (outcome.unsaved) warnings.add('生成完成，部分图片未能存入生成记录，请先下载。');
-    if (outcome.got.length) { hist(); window.HIS?.refresh(); }
+    if (outcome.got.length) hist();
     if (signal.aborted) {
       toast('已取消生成');
     } else if (failed.length && pending.length) {
@@ -2288,10 +2390,10 @@
     if (!window.makeZip) return;
     const ts = stamp(new Date());
     const files = W.results.map((r, i) => ({
-      name: `posewear-${r.mode === 'gen' ? 'gen' : 'tryon'}-${ts}-${String(i + 1).padStart(2, '0')}.png`,
+      name: `posefit-${r.mode === 'gen' ? 'gen' : 'tryon'}-${ts}-${String(i + 1).padStart(2, '0')}.png`,
       blob: r.after,
     }));
-    window.X.dl(await makeZip(files), `posewear-tryon-${ts}.zip`);
+    window.X.dl(await makeZip(files), `posefit-tryon-${ts}.zip`);
     toast(`已打包 ${files.length} 张`);
   };
   $('#cfExp').onclick = () => {
@@ -2300,8 +2402,8 @@
     const copyCfg = cfgRead();
     if (!withKey) delete copyCfg.key;
     window.X.dl(
-      new Blob([JSON.stringify({ app: '衣姿 PoseWear', type: 'api-config', cfg: copyCfg }, null, 2)], { type: 'application/json' }),
-      '衣姿-API设置.json'
+      new Blob([JSON.stringify({ app: 'posefit', type: 'api-config', cfg: copyCfg }, null, 2)], { type: 'application/json' }),
+      'posefit-API设置.json'
     );
     msg('已导出设置' + (withKey ? '（含密钥，请妥善保管）' : '（不含密钥）'));
   };
@@ -2325,7 +2427,7 @@
     if (!r) return;
     const link = document.createElement('a');
     link.href = U(r.after);
-    link.download = `posewear-${r.mode === 'gen' ? 'gen' : 'tryon'}-${stamp(new Date(r.t || Date.now()))}-${String(idx + 1).padStart(2, '0')}.png`;
+    link.download = `posefit-${r.mode === 'gen' ? 'gen' : 'tryon'}-${stamp(new Date(r.t || Date.now()))}-${String(idx + 1).padStart(2, '0')}.png`;
     link.click();
   }
   $('#wbDl').onclick = () => downloadResult(W.ri);
@@ -2361,19 +2463,81 @@
     });
   };
 
-  async function save(rec) {
-    await tx('readwrite', store => {
-      store.put(rec);
-      const keys = store.getAllKeys();
-      keys.onsuccess = () => keys.result.slice(0, -200).forEach(key => store.delete(key));
+  const lifetime = 72 * 60 * 60 * 1000;
+  const expiry = rec => (rec.completedAt || rec.t) + lifetime;
+  const save = rec => tx('readwrite', store => store.put(rec));
+  const hiddenHistory = new Set();
+  let expiryTimer;
+
+  function archive(rec) {
+    // Uploaded references can be nested in inputs. Keep only non-image generation metadata.
+    const { t, completedAt, localId, taskId, prov, model, mode, prompt, orig, neutral, label } = rec;
+    return { t, completedAt, localId, taskId, prov, model, mode, prompt, orig, neutral, label,
+      ratio: rec.ratio || rec.inputs?.ar, lang: rec.lang || rec.inputs?.lang, taskState: 'expired' };
+  }
+
+  async function records() {
+    const now = Date.now();
+    let deadline = Infinity;
+    const list = await tx('readwrite', store => {
+      const query = store.getAll();
+      query.onsuccess = () => {
+        query.result.forEach((rec, i) => {
+          if (!rec.after) return;
+          if (expiry(rec) > now) {
+            deadline = Math.min(deadline, expiry(rec));
+            return;
+          }
+          query.result[i] = archive(rec);
+          store.put(query.result[i]);
+          hiddenHistory.delete(rec.t);
+        });
+      };
+      return query;
     });
+    clearTimeout(expiryTimer);
+    if (Number.isFinite(deadline)) expiryTimer = setTimeout(expireHistory, Math.max(1, deadline - Date.now()));
+    return list;
+  }
+
+  function expireHistory() {
+    const now = Date.now();
+    if (W.results.some(r => expiry(r) <= now)) {
+      setResults(W.results.filter(r => expiry(r) > now));
+      if (W.results.length) show(0);
+      else {
+        $('#wbAfter').removeAttribute('src');
+        $('#wbBefore').removeAttribute('src');
+        $('#wbRes').replaceChildren();
+        W.view = 'board';
+        paintBoard();
+      }
+    }
+    window.dispatchEvent(new CustomEvent('posefit:expire', { detail: now - lifetime }));
+    hist();
+    window.HIS?.refresh();
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && W.hist?.some(r => expiry(r) <= Date.now())) expireHistory();
+  });
+
+  async function restoreTasks() {
+    for (const task of await records()) {
+      if (task.owner !== tabId || liveTasks.has(task.t) || !['running', 'queued'].includes(task.taskState)) continue;
+      if (task.taskId && expiry(task) > Date.now() && configured() && cfg.prov === task.prov && taskOrigin(cfg) === task.origin) {
+        resumeTask(task);
+      } else {
+        // A synchronous POST without a provider ID cannot safely be repeated.
+        track(task, 'interrupted');
+      }
+    }
   }
 
   let histUrls = [];
   async function hist() {
     let list;
     try {
-      list = await tx('readonly', s => s.getAll());
+      list = (await records()).filter(r => r.after && !hiddenHistory.has(r.t));
     } catch {
       $('#wbHist').textContent = '无法读取生成记录，请检查浏览器存储权限';
       return;
@@ -2389,7 +2553,7 @@
             histUrls.push(url);
             const titleText = new Date(r.t).toLocaleString('zh-CN') + (r.label ? ' · ' + r.label : '');
             const timeText = new Date(r.t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
-            return `<button data-t="${r.t}" title="${esc(titleText)}"><img src="${url}" alt="历史结果"><span>${r.mode === 'gen' ? '生图' : '试穿'} · ${esc(timeText)}</span><i data-del="${r.t}" aria-label="删除">×</i></button>`;
+            return `<button data-t="${r.t}" title="${esc(titleText)}"><img src="${url}" alt="历史结果"><span>${r.mode === 'gen' ? '生图' : '试穿'} · ${esc(timeText)}</span><i data-del="${r.t}" title="仅从工作台移除" aria-label="仅从工作台移除">×</i></button>`;
           })
           .join('') +
         (list.length > 30 ? `<button class="hist-more" data-go="history" title="查看全部 ${list.length} 条记录"><b>全部</b><small>${list.length}条 ↗</small></button>` : '')
@@ -2401,15 +2565,13 @@
     const delBtn = e.target.closest('[data-del]');
     if (delBtn) {
       e.stopPropagation();
-      const rec = (W.hist || []).find(x => x.t == delBtn.dataset.del);
-      await tx('readwrite', s => s.delete(+delBtn.dataset.del));
+      const t = +delBtn.dataset.del;
+      hiddenHistory.add(t);
       await hist();
-      if (rec) {
-        toast('已删除 1 条记录', async () => {
-          await tx('readwrite', s => s.put(rec));
-          hist();
-        });
-      }
+      toast('已从工作台移除，仍可在「我的」查看', () => {
+        hiddenHistory.delete(t);
+        hist();
+      });
       return;
     }
     const card = e.target.closest('[data-t]');
@@ -2422,12 +2584,12 @@
     }
   };
   $('#wbHClr').onclick = async () => {
-    const all = W.hist || [];
+    const all = (W.hist || []).map(r => r.t);
     if (!all.length) return toast('还没有生成记录');
-    await tx('readwrite', s => s.clear());
+    all.forEach(t => hiddenHistory.add(t));
     await hist();
-    toast(`已清空 ${all.length} 条记录`, async () => {
-      await tx('readwrite', s => { all.forEach(r => s.put(r)); });
+    toast('已从工作台移除，仍可在「我的」查看', () => {
+      all.forEach(t => hiddenHistory.delete(t));
       hist();
     });
   };
@@ -2622,7 +2784,16 @@
     const extraUploads = (inputs?.extraRefs || [])
       .filter(x => x.blob)
       .map(x => fileItem(x.blob, x.name, x.type));
-    W.poses = groups.pose;
+    const savedPoses = inputs?.poses || [];
+    W.poses = savedPoses.length
+      ? savedPoses.flatMap(p =>
+          p.blob
+            ? [fileItem(p.blob, p.name, 'pose')]
+            : A.ITEMS[p.k] && A.studioSlot(A.ITEMS[p.k].type) === 'pose'
+              ? [libItem(p)]
+              : []
+        )
+      : groups.pose;
     W.exprs = groups.expr;
     W.extraRefs = orderedExtraRefs([...groups.extra, ...extraUploads]);
     W.persons = groups.portrait.map(libPortrait);
@@ -2675,11 +2846,11 @@
       extra: $('#wbExtra').value.trim(),
       neg: ($('#wbNeg')?.value || '').trim(),
       prompt: W.dirty ? $('#wbPrompt').value : null,
-      hasLocalUploads: W.persons.some(p => !p.k) || W.garments.some(g => g.kind !== 'lib') || W.extraRefs.some(x => x.kind === 'file'),
+      hasLocalUploads: W.persons.some(p => !p.k) || W.garments.some(g => g.kind !== 'lib') || W.poses.some(p => p.kind === 'file' || !p.k) || W.extraRefs.some(x => x.kind === 'file'),
       refs: {
         r: W.persons.filter(p => p.k).map(p => p.k),
         g: W.garments.filter(g => g.kind === 'lib').map(g => (g.ai == null ? g.k : [g.k, g.ai])),
-        p: W.poses.map(p => [p.k, p.ai]),
+        p: W.poses.filter(p => p.kind !== 'file' && p.k).map(p => [p.k, p.ai]),
         e: W.exprs.map(e => [e.k, e.ai]),
         x: W.extraRefs.filter(x => x.kind !== 'file' && x.k).map(x => [x.k, x.ai]),
       },
@@ -2813,12 +2984,15 @@
     db: {
       tx,
       save,
-      hist: () => tx('readonly', s => s.getAll()),
+      hist: async () => (await records()).filter(r => r.after),
+      records,
       del: t => tx('readwrite', s => s.delete(t)),
       clear: () => tx('readwrite', s => s.clear()),
       put: r => tx('readwrite', s => s.put(r)),
       refreshHist: hist,
     },
+    activeTasks: () => [...liveTasks.values()],
+    resumeTask,
     quick: opts => run({ ...opts, quick: true }),
     submit: opts => submit({ ...opts, quick: true }),
     cfgOpen,
@@ -2836,6 +3010,7 @@
     openPicker: (type, sink) => { pkSink = sink; picker(type); },
   };
 
+  restoreTasks().catch(() => toast('无法读取生成记录，请检查浏览器存储权限'));
   if (document.body.classList.contains('studio')) WB.show();
   if (location.hash === '#studio') {
     const resetScroll = () => scrollTo(0, 0);

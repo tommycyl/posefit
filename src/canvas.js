@@ -450,7 +450,9 @@
       ? `<div class="cv-hub-acts">` +
         `<button type="button" class="sm ghost" data-out-act="view" data-out-i="${latest.index}">对比</button>` +
         `<button type="button" class="sm ghost" data-out-act="use" data-out-i="${latest.index}">当原图</button>` +
-        `<button type="button" class="sm ghost cv-hub-dl" data-out-act="dl" data-out-i="${latest.index}" title="下载成品" aria-label="下载成品">↓</button>` +
+        `<button type="button" class="sm ghost cv-hub-dl" data-out-act="dl" data-out-i="${latest.index}" title="下载成品" aria-label="下载成品">` +
+        `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="cv-dl-arrow" d="M12 4v10.5m-4.25-3.75L12 15l4.25-4.25"/><path d="M4.5 16.5v1.75A2.25 2.25 0 0 0 6.75 20.5h10.5a2.25 2.25 0 0 0 2.25-2.25V16.5"/></svg>` +
+        `</button>` +
         `<button type="button" class="sm pri" data-hub-go${meta.canGo ? '' : ' disabled'}>${meta.busy ? '加入队列' : '再生成'}</button>` +
         `</div>`
       : `<div class="cv-hub-acts">` +

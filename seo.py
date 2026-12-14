@@ -97,12 +97,12 @@ LISTING_INTROS = {
         '{c} pose references: {n} poses, each shot from several camera angles, with English prompts for drawing, photography and AI image generation.',
     ),
     'costume': (
-        '{c}穿搭参考图，共 {n} 套，每套都有中文描述和英文提示词，可以在衣姿里上传照片在线试穿。',
-        '{c} outfit references: {n} looks, each with a description and an English prompt. Upload a photo to try them on in PoseWear.',
+        '{c}穿搭参考图，共 {n} 套，每套都有中文描述和英文提示词，可以在 posefit 里上传照片在线试穿。',
+        '{c} outfit references: {n} looks, each with a description and an English prompt. Upload a photo to try them on in posefit.',
     ),
     'anime': (
-        '{c}动画风穿搭参考图，共 {n} 套，每套都有中文描述和英文提示词，可以在衣姿里上传照片在线试穿。',
-        '{c} anime-style outfit references: {n} looks, each with a description and an English prompt. Upload a photo to try them on in PoseWear.',
+        '{c}动画风穿搭参考图，共 {n} 套，每套都有中文描述和英文提示词，可以在 posefit 里上传照片在线试穿。',
+        '{c} anime-style outfit references: {n} looks, each with a description and an English prompt. Upload a photo to try them on in posefit.',
     ),
     'portrait': (
         '{c}人像脸模参考，共 {n} 张，AI 生成的虚构人物，CC0 1.0，可作 AI 绘图和视频的人物面部参考。',
@@ -329,7 +329,7 @@ def run(ctx):
             f'<a href="{prefix}/costume/">{LABELS[lang]["costume"]}</a>'
             f'<a href="{prefix}/anime/">{LABELS[lang]["anime"]}</a>'
             f'<a href="{prefix}/portrait/">{LABELS[lang]["portrait"]}</a>'
-            f'<a href="https://github.com/atuizz/posewear" target="_blank" rel="noopener">GitHub</a>'
+            f'<a href="https://github.com/tommycyl/posewear" target="_blank" rel="noopener">GitHub</a>'
             f'{switch}</nav>'
         )
         default_foot = (
@@ -343,20 +343,20 @@ def run(ctx):
             f'<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{_esc(title)}</title><meta name="description" content="{_esc(desc[:160])}">'
             f'<link rel="canonical" href="{page_url(lang, path)}">{hreflang_tags(path) if has_en else ""}'
-            f'<meta property="og:type" content="{ogt}"><meta property="og:site_name" content="衣姿 PoseWear">'
+            f'<meta property="og:type" content="{ogt}"><meta property="og:site_name" content="posefit">'
             f'<meta property="og:title" content="{_esc(title)}"><meta property="og:description" content="{_esc(desc[:160])}">'
             f'<meta property="og:image" content="{site}/{og or "og.png"}"><meta property="og:url" content="{page_url(lang, path)}">'
             f'<meta property="og:locale" content="{"en_US" if lang == "en" else "zh_CN"}">'
             f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="{_esc(desc[:160])}">'
             f'<link rel="icon" href="/favicon.svg" type="image/svg+xml">{theme_head}<style>{css2}</style>'
             f'<script type="application/ld+json">{ld_json}</script></head><body>'
-            f'<header><a href="{prefix}/">{logo}衣姿 PoseWear</a>{nav}</header>'
+            f'<header><a href="{prefix}/">{logo}posefit</a>{nav}</header>'
             f'{body}'
             f'<a class="static-dock" href="{_esc(workbench)}" aria-label="{dock_label}" title="{dock_label}">'
             f'<svg viewBox="0 0 24 24" aria-hidden="true">'
             f'<path d="M3.5 10V7.8a2 2 0 0 1 2-2H9M19.8 12.7v5.5a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2V10m3.3 6.4 3.4-3.6 2.2 2.3 1.2-1.2 2.5 2.5"/>'
             f'<path d="m16.4 2.7.9 3.1 3.1.9-3.1.9-.9 3.1-.9-3.1-3.1-.9 3.1-.9z"/></svg></a>'
-            f'<footer>{credit or default_foot} <a href="{prefix}/">{"PoseWear home" if lang == "en" else "返回首页"}</a></footer></body></html>'
+            f'<footer>{credit or default_foot} <a href="{prefix}/">{"posefit home" if lang == "en" else "返回首页"}</a></footer></body></html>'
         )
 
     def write_page(path, content):
@@ -408,7 +408,7 @@ def run(ctx):
                 if is_zh
                 else f"{te} — {item['lineEn']} pose reference ({cen.lower()}), {len(angles)} camera angles ({', '.join(a['en'] for a in angles)}), with an English prompt."
             )
-            ttl = f"{tz} · {item['cat']}姿势参考 | 衣姿 PoseWear" if is_zh else f"{te} – {cen} Pose Reference | PoseWear"
+            ttl = f"{tz} · {item['cat']}姿势参考 | posefit" if is_zh else f"{te} – {cen} Pose Reference | posefit"
         elif kind in ('costume', 'anime'):
             prz = item['zh']
             pre = item['en']
@@ -418,13 +418,13 @@ def run(ctx):
                 if is_zh
                 else f"{te} – {cen.lower()} outfit reference image with an AI prompt: {item['en']}. Try it on online."
             )
-            ttl = f"{tz} · {item['cat']}穿搭参考 | 衣姿 PoseWear" if is_zh else f"{te} – {cen} Outfit Reference | PoseWear"
+            ttl = f"{tz} · {item['cat']}穿搭参考 | posefit" if is_zh else f"{te} – {cen} Outfit Reference | posefit"
         else:
             prz = item['zh']
             pre = item['en']
             pzh = item['zh'].rstrip('。').replace('。', '，')
             desc = f"{item['ti']}：{item['sec']}人像脸模参考（{item['len']}{'，' + item['st'] if item['st'] else ''}）。AI 生成的虚构人物，CC0 1.0，附中英文提示词。"
-            ttl = f"{tz} · 人像脸模参考 {item['no']} | 衣姿 PoseWear"
+            ttl = f"{tz} · 人像脸模参考 {item['no']} | posefit"
 
         path = f'/{kind}/{item["id"]}/'
         crumbs = [
@@ -457,7 +457,7 @@ def run(ctx):
             'creator': creator,
             'creditText': f'{src[0]} ({src[2]})',
             'acquireLicensePage': src[1],
-            'isPartOf': {'@type': 'WebSite', 'name': '衣姿 PoseWear', 'url': site + '/'},
+            'isPartOf': {'@type': 'WebSite', 'name': 'posefit', 'url': site + '/'},
             'dateModified': last_mod[kind],
         }
         if kind == 'portrait':
@@ -523,7 +523,7 @@ def run(ctx):
             f'<div>{crumbs_html(crumbs)}<h1>{_esc(title)}</h1>'
             f'<div class="mu">{_esc(meta_line)} · {"编号" if is_zh else "No."} {_esc(item.get("no") or item["id"])}</div>{tag_html}'
             f'{boxes}{angle_html}'
-            f'<a class="go" href="/#{kind}/{item["id"]}">{"在衣姿中打开" if is_zh else "Open in PoseWear"}</a>'
+            f'<a class="go" href="/#{kind}/{item["id"]}">{"在 posefit 中打开" if is_zh else "Open in posefit"}</a>'
             f'<a class="go secondary" href="{_esc(workbench)}">{"用作参考图" if is_zh else "Use as reference"}</a></div>'
             f'<section class="rel"><h2>{more_heading}</h2><ul>{rel_html}</ul></section></main>'
         )
@@ -576,9 +576,9 @@ def run(ctx):
                 (label, None if pg == 1 else f'{prefix}{base}{slug}/'),
             ] + ([(f'第 {pg} 页' if is_zh else f'Page {pg}', None)] if pg > 1 else [])
             ttl = (
-                f"{label}{zh_suffix}参考图{'' if pg == 1 else f'（第 {pg} 页）'} | 衣姿 PoseWear"
+                f"{label}{zh_suffix}参考图{'' if pg == 1 else f'（第 {pg} 页）'} | posefit"
                 if is_zh
-                else f"{label} {en_suffix} References{'' if pg == 1 else f' – Page {pg}'} | PoseWear"
+                else f"{label} {en_suffix} References{'' if pg == 1 else f' – Page {pg}'} | posefit"
             )
             desc = LISTING_INTROS[kind][0 if is_zh else 1].format(c=label, n=total)
             slice_items = items[(pg - 1) * per_page : pg * per_page]
@@ -601,7 +601,7 @@ def run(ctx):
                     'name': ttl,
                     'description': desc,
                     'inLanguage': 'zh-CN' if is_zh else 'en',
-                    'isPartOf': {'@type': 'WebSite', 'name': '衣姿 PoseWear', 'url': site + '/'},
+                    'isPartOf': {'@type': 'WebSite', 'name': 'posefit', 'url': site + '/'},
                 },
                 crumbs_ld(crumbs),
                 {
@@ -673,7 +673,7 @@ def run(ctx):
             {'@type': 'CollectionPage', 'url': page_url(lang, path), 'name': name, 'description': desc, 'inLanguage': 'zh-CN' if is_zh else 'en'},
             crumbs_ld(crumbs),
         ]
-        write_page(prefix + path, shell(lang, path, f'{name} | 衣姿 PoseWear' if is_zh else f'{name} | PoseWear', desc, body, ld))
+        write_page(prefix + path, shell(lang, path, f'{name} | posefit', desc, body, ld))
         if is_zh:
             add_sitemap('pages', path, today)
 
@@ -687,14 +687,13 @@ def run(ctx):
         for k in ('pose', 'costume')
         for s, _, en, _ in cats[k]
     )
-    en_desc = f'PoseWear: {len(safe_poses)} pose sets ({na_pub} angle images), {len(safe_costumes):,} outfits, {len(safe_anime):,} anime outfits and {len(safe_portraits):,} CC0 portraits, all with English and Chinese prompts — plus online AI try-on.'
+    en_desc = f'posefit: {len(safe_poses)} pose sets ({na_pub} angle images), {len(safe_costumes):,} outfits, {len(safe_anime):,} anime outfits and {len(safe_portraits):,} CC0 portraits, all with English and Chinese prompts — plus online AI try-on.'
     en_ld = [
         {
             '@type': 'WebSite',
             '@id': site + '/en/#website',
             'url': site + '/en/',
-            'name': 'PoseWear',
-            'alternateName': '衣姿 PoseWear',
+            'name': 'posefit',
             'inLanguage': 'en',
             'description': en_desc,
             'potentialAction': {
@@ -705,7 +704,7 @@ def run(ctx):
         },
         {
             '@type': 'WebApplication',
-            'name': 'PoseWear',
+            'name': 'posefit',
             'url': site + '/en/',
             'applicationCategory': 'DesignApplication',
             'operatingSystem': 'Any (web browser)',
@@ -725,12 +724,12 @@ def run(ctx):
         f'</div>'
     )
     en_credit = (
-        'The code is open source (MIT, <a href="https://github.com/atuizz/posewear">GitHub</a>). '
+        'The code is open source (MIT, <a href="https://github.com/tommycyl/posewear">GitHub</a>). '
         'Pose and outfit images come from AI Pose Gallery / AI Costume Gallery by <a href="https://x.com/giaaibusi">@giaaibusi</a> — '
         'no license is stated, so ask the author before reuse. Portraits come from AI Portrait Gallery by '
         f'<a href="https://x.com/agi_aibusi">@agi_aibusi</a> under <a href="{CC0_URL}" rel="license">CC0 1.0</a>.'
     )
-    write_page('/en/', shell('en', '/', 'PoseWear – Pose & Outfit Reference Library with AI Prompts and Online Try-On', en_desc, en_body, en_ld, credit=en_credit))
+    write_page('/en/', shell('en', '/', 'posefit – Pose & Outfit Reference Library with AI Prompts and Online Try-On', en_desc, en_body, en_ld, credit=en_credit))
     add_sitemap('pages', '/', today)
 
     # 4. Chinese home page: meta, JSON-LD, live stats, SSR first 12 poses, footer category index
@@ -743,15 +742,15 @@ def run(ctx):
         home_pub[stat_key] = sum(1 for item in items if not item.get('a'))
         home_all[stat_key] = len(items)
 
-    zh_desc = f"衣姿 PoseWear：{home_pub['pose']} 组姿势（{home_pub['ang']:,} 张角度图）、{home_pub['cos']:,} 套服装、{home_pub['ani']:,} 套动画服装、{home_pub['por']:,} 张人像参考图，附中英文提示词，可上传照片在线 AI 试穿。免费，无需注册。"
-    zh_title = '衣姿 PoseWear · 姿势、服装、人像参考图库 | 中英文提示词 + 在线 AI 试穿'
+    zh_desc = f"posefit：{home_pub['pose']} 组姿势（{home_pub['ang']:,} 张角度图）、{home_pub['cos']:,} 套服装、{home_pub['ani']:,} 套动画服装、{home_pub['por']:,} 张人像参考图，附中英文提示词，可上传照片在线 AI 试穿。免费，无需注册。"
+    zh_title = 'posefit · 姿势、服装、人像参考图库 | 中英文提示词 + 在线 AI 试穿'
 
     index_path = os.path.join(dist_dir, 'index.html')
     with open(index_path) as fh:
         idx = fh.read()
     idx = re.sub(r'<title>.*?</title>', f'<title>{zh_title}</title>', idx, count=1)
     idx = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{_esc(zh_desc)}">', idx, count=1)
-    idx = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="衣姿 PoseWear：姿势、服装、人像参考图库">', idx, count=1)
+    idx = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="posefit：姿势、服装、人像参考图库">', idx, count=1)
     idx = re.sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{_esc(zh_desc)}">', idx, count=1)
     idx = idx.replace('<meta name="twitter:card" content="summary_large_image">', f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="{_esc(zh_desc)}">', 1)
     idx = idx.replace('https://posewear.pages.dev/', site + '/')
@@ -761,8 +760,7 @@ def run(ctx):
             '@type': 'WebSite',
             '@id': site + '/#website',
             'url': site + '/',
-            'name': '衣姿 PoseWear',
-            'alternateName': ['PoseWear', '衣姿'],
+            'name': 'posefit',
             'inLanguage': 'zh-CN',
             'description': zh_desc,
             'potentialAction': {
@@ -773,7 +771,7 @@ def run(ctx):
         },
         {
             '@type': 'WebApplication',
-            'name': '衣姿 PoseWear',
+            'name': 'posefit',
             'url': site + '/',
             'applicationCategory': 'DesignApplication',
             'operatingSystem': 'Any (web browser)',

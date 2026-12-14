@@ -973,11 +973,19 @@
     openDialog($('#tgView'), $('#tgViewX'), b);
   };
   const tgClose = () => closeDialog($('#tgView'));
+  window.addEventListener('posefit:expire', ({ detail: cutoff }) => {
+    const kept = tgRecs.filter(r => (r.completedAt || r.t) > cutoff);
+    if (kept.length === tgRecs.length) return;
+    if (!$('#tgView').hidden) tgClose();
+    $('#tgViewImg').removeAttribute('src');
+    tgRecs = kept;
+    tgRender();
+  });
   $('#tgViewX').onclick = tgClose;
   $('#tgView').addEventListener('click', e => { if (e.target.classList.contains('tgv-bg')) tgClose(); });
   $('#tgDl').onclick = () => {
     const r = tgRecs[tgCur];
-    if (r && window.X) window.X.dl(r.after, `posewear-gen-${tgCur + 1}.png`);
+    if (r && window.X) window.X.dl(r.after, `posefit-gen-${tgCur + 1}.png`);
   };
   $('#tgHist').onclick = () => { tgClose(); closeTray(false); navigate('history'); };
   $('#tgCfg').onclick = () => window.WB?.cfgOpen();
@@ -1309,7 +1317,7 @@
 
     if (t === 'studio') {
       selectTab(t);
-      document.title = '工作台 · 衣姿 PoseWear';
+      document.title = '工作台 · posefit';
       history.replaceState(null, '', '#studio');
       document.body.classList.add('studio');
       document.body.classList.remove('histview');
@@ -1322,7 +1330,7 @@
 
     if (t === 'history') {
       selectTab(t);
-      document.title = '生成记录 · 衣姿 PoseWear';
+      document.title = '生成记录 · posefit';
       history.replaceState(null, '', '#history');
       document.body.classList.remove('studio');
       document.body.classList.add('histview');
@@ -1348,14 +1356,14 @@
     $('#q').value = st.q;
     $('#qx').hidden = !st.q;
     selectTab(t);
-    document.title = `${TNAME[t]} · 衣姿 PoseWear`;
+    document.title = `${TNAME[t]} · posefit`;
     if (!openId) history.replaceState(null, '', '#' + t);
 
     $('#rand').hidden = t === 'fav' || t === 'recent';
     $('#favTools').hidden = t !== 'fav';
     $('#clrRec').hidden = t !== 'recent';
     $('#sort').hidden = t === 'recent';
-    $('#q').placeholder = t === 'depth' ? '搜姿势名、系列、分类' : (innerWidth <= 760 ? '搜索' : '搜姿势、颜色、单品');
+    updateSearchHint();
     $('#sort option[value=rank]').hidden = t !== 'portrait';
     if (t !== 'portrait' && st.sort === 'rank') {
       st.sort = 'def';
@@ -1510,12 +1518,12 @@
       .filter(Boolean)
       .map(it => ({ 类型: TL(it), 编号: it.id, 名称: title(it), 中文: prompt(it, 'zh'), 英文: prompt(it, 'en'), key: it.k }));
     const blob = new Blob(
-      [JSON.stringify({ app: '衣姿 PoseWear', 导出时间: new Date().toLocaleString('zh-CN'), 收藏: items }, null, 2)],
+      [JSON.stringify({ app: 'posefit', 导出时间: new Date().toLocaleString('zh-CN'), 收藏: items }, null, 2)],
       { type: 'application/json' }
     );
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `衣姿-收藏-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `posefit-收藏-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     toast(`已导出 ${items.length} 条收藏`);
@@ -2012,7 +2020,7 @@
       : (it.ext
           ? ''
           : `<button data-x="dlx">下载图片</button><button data-x="cpimg">复制图片</button>` +
-            `<a href="${orig(it)}" download="posewear-${it.type}-${it.id}${isPose ? '-' + it.ai : ''}.png" class="dl"><button tabindex="-1">下载原图 PNG</button></a>`) +
+            `<a href="${orig(it)}" download="posefit-${it.type}-${it.id}${isPose ? '-' + it.ai : ''}.png" class="dl"><button tabindex="-1">下载原图 PNG</button></a>`) +
         (isPose || it.type === 'portrait'
           ? ''
           : `<a href="https://s.taobao.com/search?q=${taobaoQuery}" target="_blank" rel="noopener" class="dl"><button tabindex="-1">淘宝搜同款 ↗</button></a>`);
@@ -2248,7 +2256,11 @@
   });
 
   // ---------- Bootstrap & Public API ----------
-  if (innerWidth <= 760) $('#q').placeholder = '搜索';
+  function updateSearchHint() {
+    $('#q').placeholder = innerWidth <= 760 ? '搜索' : st.tab === 'depth' ? '搜姿势名、系列、分类' : '搜姿势、颜色、单品';
+  }
+  matchMedia('(max-width: 760px)').addEventListener('change', updateSearchHint);
+  updateSearchHint();
   setLang(st.lang, true);
   counts();
   hdr();

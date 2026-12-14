@@ -203,7 +203,7 @@ async function run(){
     assert.equal(await recipient.locator('#lbImg').getAttribute('data-src'),'media/pose/'+paired+'/front.png');
     const download=recipient.waitForEvent('download');
     await recipient.locator('#lbSide [data-x=dlx]').click();
-    assert.equal((await download).suggestedFilename(),'posewear-pose-'+paired+'.webp');
+    assert.equal((await download).suggestedFilename(),'posefit-pose-'+paired+'.webp');
     assert.ok(images.some(([src,type])=>src==='media/pose/'+paired+'/front.png'&&type==='fetch'));
     await recipient.keyboard.press('Escape');
     await recipient.waitForFunction(()=>location.hash==='#depth'&&document.querySelector('#lb').hidden);
