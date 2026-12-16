@@ -2031,10 +2031,15 @@
 
   function track(task, state) {
     task.taskState = state;
-    if (state === 'queued' || state === 'running') liveTasks.set(task.t, task);
-    else liveTasks.delete(task.t);
-    // Snapshot now, before the next queue transition. A storage error must not stop generation.
-    save({ ...task }).catch(() => toast('无法保存任务记录，请检查浏览器存储权限'));
+    if (state === 'queued' || state === 'running') {
+      liveTasks.set(task.t, task);
+      // Snapshot active jobs for resume/visibility. A storage error must not stop generation.
+      save({ ...task }).catch(() => toast('无法保存任务记录，请检查浏览器存储权限'));
+    } else {
+      liveTasks.delete(task.t);
+      // Never retain failed, cancelled, interrupted, or unsaved stubs in generation history.
+      removeRec(task.t).catch(() => {});
+    }
     taskChanged();
   }
 
@@ -2560,6 +2565,7 @@
   const lifetime = 72 * 60 * 60 * 1000;
   const expiry = rec => (rec.completedAt || rec.t) + lifetime;
   const save = rec => tx('readwrite', store => store.put(rec));
+  const removeRec = t => tx('readwrite', store => store.delete(t));
   const hiddenHistory = new Set();
   let expiryTimer;
 
@@ -2573,11 +2579,15 @@
   async function records() {
     const now = Date.now();
     let deadline = Infinity;
+    const isAlive = rec => Boolean(rec.after) || liveTasks.has(rec.t) || ['queued', 'running'].includes(rec.taskState);
     const list = await tx('readwrite', store => {
       const query = store.getAll();
       query.onsuccess = () => {
         query.result.forEach((rec, i) => {
-          if (!rec.after) return;
+          if (!rec.after) {
+            if (!isAlive(rec)) store.delete(rec.t);
+            return;
+          }
           if (expiry(rec) > now) {
             deadline = Math.min(deadline, expiry(rec));
             return;
@@ -2591,7 +2601,7 @@
     });
     clearTimeout(expiryTimer);
     if (Number.isFinite(deadline)) expiryTimer = setTimeout(expireHistory, Math.max(1, deadline - Date.now()));
-    return list;
+    return (list || []).filter(isAlive);
   }
 
   function expireHistory() {
@@ -3085,7 +3095,7 @@
       save,
       hist: async () => (await records()).filter(r => r.after),
       records,
-      del: t => tx('readwrite', s => s.delete(t)),
+      del: removeRec,
       clear: () => tx('readwrite', s => s.clear()),
       put: r => tx('readwrite', s => s.put(r)),
       refreshHist: hist,

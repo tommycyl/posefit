@@ -152,8 +152,8 @@
 
   function updateToolbar() {
     const V = visibleRecords();
-    const total = L.length + journal.length;
-    const shown = V.length + visibleRecords(journal).length;
+    const total = L.length;
+    const shown = V.length;
     const cntEl = $('#histCount');
     if (cntEl) cntEl.innerHTML = total ? (shown === total ? `<b>${total}</b> 条记录` : `<b>${shown}</b> / ${total} 条记录`) : '';
 
@@ -177,7 +177,7 @@
     const expBtn = $('#histExp');
     if (expBtn) expBtn.disabled = selN === 0;
     const clrBtn = $('#histClr');
-    if (clrBtn) clrBtn.disabled = !L.length && !journal.some(r => !pending(r));
+    if (clrBtn) clrBtn.disabled = !L.length;
 
     $$('#histFilter [data-hf]').forEach(b => {
       const on = b.dataset.hf === filterMode;
@@ -721,7 +721,7 @@
   });
 
   $('#histClr')?.addEventListener('click', async () => {
-    const oldList = [...L, ...journal.filter(r => !pending(r))];
+    const oldList = [...L];
     if (!oldList.length) return toast('还没有生成记录');
     await clearAll(oldList);
     sel.clear();
@@ -737,11 +737,8 @@
   });
 
   function setRecords(rows) {
-    const active = window.WB.activeTasks();
-    const known = new Set(active.map(r => r.t));
     L = rows.filter(r => r.after);
-    journal = [...active, ...rows.filter(r => !r.after && !known.has(r.t)).map(r =>
-      pending(r) ? { ...r, taskState: 'interrupted' } : r)];
+    journal = window.WB.activeTasks();
   }
 
   let refreshTimer;
