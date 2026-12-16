@@ -1756,7 +1756,7 @@
   }
 
   function cfgOpen() {
-    $('#cfKey').type = 'password';
+    $('#cfKey').classList.add('key-mask');
     $('#cfEye').textContent = '显示';
     cfgFill(cfg);
     openDialog($('#cfg'), $('[name=prov]:checked'));
@@ -1819,8 +1819,8 @@
   });
   $('#cfEye').onclick = () => {
     const k = $('#cfKey');
-    k.type = k.type === 'password' ? 'text' : 'password';
-    $('#cfEye').textContent = k.type === 'password' ? '显示' : '隐藏';
+    const masked = k.classList.toggle('key-mask');
+    $('#cfEye').textContent = masked ? '显示' : '隐藏';
   };
   $('#cfSave').onclick = () => {
     const next = cfgRead();
