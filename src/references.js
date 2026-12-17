@@ -3,7 +3,7 @@
   const libraries = {
     pose:['姿势','Pose'], depth:['深度姿势','Depth pose'], costume:['服装','Outfit'],
     anime:['动画服装','Anime outfit'], portrait:['人像','Portrait'], expr:['表情','Expression'],
-    hair:['发型','Hairstyle'], dyn:['历代服饰','Historical dress'], scene:['场景','Scene'],
+    hair:['发型','Hairstyle'], hairacc:['发饰','Hair accessory'], dyn:['历代服饰','Historical dress'], scene:['场景','Scene'],
     light:['光影','Lighting'], prop:['道具','Prop'], furn:['家具','Furniture']
   };
   function reference(item, angle = 0, site, language = 'zh', assetHost = site) {
@@ -13,7 +13,8 @@
     const path = display || image.o || image.t;
     const url = new URL(path, (display ? site : assetHost).replace(/\/$/,'')+'/').href;
     const en = language === 'en';
-    const label = [libraries[item.type][en ? 1 : 0], en ? item.id : item.ti || item.zh || item.id,
+    const lib = libraries[item.type === 'hair' && item.cat === '发饰' ? 'hairacc' : item.type];
+    const label = [lib[en ? 1 : 0], en ? item.id : item.ti || item.zh || item.id,
       view && (en ? view.en : view.zh)].filter(Boolean).join(' · ');
     return {label,url};
   }

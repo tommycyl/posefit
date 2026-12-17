@@ -181,8 +181,8 @@
   const PFX = Object.fromEntries(COLLECTIONS.map(c => [c.id, c.prefix]));
   const KT = Object.fromEntries(COLLECTIONS.map(c => [c.prefix[0], c.id]));
   const LABELS = Object.fromEntries(COLLECTIONS.map(c => [c.id, c.label]));
-  const BOARD_LABELS = { ...LABELS, portrait: '人物' };
-  const ACCENT = Object.fromEntries(COLLECTIONS.map(c => [c.id, c.accent]));
+  const BOARD_LABELS = { ...LABELS, portrait: '人物', hairacc: '发饰' };
+  const ACCENT = { ...Object.fromEntries(COLLECTIONS.map(c => [c.id, c.accent])), hairacc: '#c28397' };
   const FDEF = {
     ...Object.fromEntries(COLLECTIONS.map(c => [c.id, c.filters])),
     fav: [['type', '类型']],
@@ -197,10 +197,12 @@
     COLLECTIONS.filter(c => c.slot !== 'extra').map(c => [c.id, c.slot])
   );
   const GARMENT_TYPES = COLLECTIONS.filter(c => c.slot === 'garment').map(c => c.id);
-  const OTHER_TYPES = COLLECTIONS.filter(c => c.slot === 'expr' || c.slot === 'extra').map(c => c.id);
-  const MATERIAL_ROLES = Object.fromEntries(
-    COLLECTIONS.filter(c => c.slot === 'extra').map(c => [c.id, [c.label, c.roleEn]])
-  );
+  const OTHER_TYPES = COLLECTIONS.filter(c => c.slot === 'expr' || c.slot === 'extra')
+    .flatMap(c => (c.id === 'hair' ? ['hair', 'hairacc'] : [c.id]));
+  const MATERIAL_ROLES = {
+    ...Object.fromEntries(COLLECTIONS.filter(c => c.slot === 'extra').map(c => [c.id, [c.label, c.roleEn]])),
+    hairacc: ['发饰', 'Hair accessory'],
+  };
 
   const FLAB = {
     sec: '类型',

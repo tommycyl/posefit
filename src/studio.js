@@ -225,8 +225,14 @@
   const isGen = () => W.mode === 'gen';
   const hasPerson = () => W.persons.length > 0;
   const allSelectedCount = () => W.persons.length + W.garments.length + W.poses.length + W.exprs.length + W.extraRefs.length;
-  const refType = ref => ref?.type || A.ITEMS[ref?.k]?.type || 'other';
-  const extraRank = ref => ({ hair: 0, scene: 1 }[refType(ref)] ?? 2);
+  const isHairAccItem = it => it?.type === 'hair' && it.cat === '发饰';
+  const refType = ref => {
+    if (ref?.type) return ref.type;
+    const it = A.ITEMS[ref?.k];
+    if (isHairAccItem(it)) return 'hairacc';
+    return it?.type || 'other';
+  };
+  const extraRank = ref => ({ hair: 0, hairacc: 1, scene: 2 }[refType(ref)] ?? 3);
   const orderedExtraRefs = refs => [...(refs || [])].sort((a, b) => extraRank(a) - extraRank(b));
   const HAIR_SCENE_LIMIT = 2;
 
@@ -343,6 +349,11 @@
         return en
           ? `Hairstyle: use ${image} as the hairstyle reference${desc ? ` (${desc})` : ''}. Recreate its shape, length, parting, bangs, texture and color; apply it naturally. Change only the hair, preserving the subject's face, identity, expression and all other features.`
           : `发型：按${image}作为发型参考${desc ? `（${desc}）` : ''}，准确还原发型轮廓、长度、分缝、刘海、质感与颜色，并自然地呈现在人物头上。只改变发型，保留人物面部、身份、表情及其他特征。`;
+      }
+      if (type === 'hairacc') {
+        return en
+          ? `Hair accessory: use ${image} as the hair accessory reference${desc ? ` (${desc})` : ''}. Recreate its design, material, color, size and placement naturally on the hair. Add or replace only the hair accessory, preserving the subject's face, hairstyle and overall look.`
+          : `发饰：按${image}作为发饰参考${desc ? `（${desc}）` : ''}，准确还原发饰的造型、材质、颜色、尺寸与佩戴位置，自然佩戴在人物头发上。只添加或替换发饰，保留人物面部、发型与整体造型。`;
       }
       if (type === 'scene') {
         return en
@@ -519,14 +530,14 @@
 
   // ---------- Board & Slot Rendering ----------
   const typeButton = (type, attr) => `<button type="button" ${attr}="${type}">${boardLabels[type]}</button>`;
-  const extraAccordionTypes = otherTypes.filter(type => type !== 'hair' && type !== 'scene');
+  const extraAccordionTypes = otherTypes.filter(type => !['hair', 'hairacc', 'scene'].includes(type));
   $('#wbOtherTypes').innerHTML = extraAccordionTypes.map(type => typeButton(type, 'data-pick')).join('');
 
   const thumbnail = (ref, it) => ref.url || (it.angles ? A.ath(it.angles[ref.ai ?? it.ai].t) : A.thumb(it));
 
   function pickRow(ref, slot, index) {
     const it = ref.k ? A.ITEMS[ref.k] : null;
-    const type = it?.type || ref.type || slot;
+    const type = ref.k ? refType(ref) : (ref.type || slot);
     const name = it ? A.title(it) : ref.name || '自定义图片';
     const angle = it?.angles?.[ref.ai ?? it.ai];
     const sub = it ? `<span>${boardLabels[type]}</span> · ${esc(it.no || it.id)}` : '本地上传';
@@ -539,6 +550,7 @@
   function renderHairScene() {
     for (const [type, id, emptyLabel] of [
       ['hair', '#wbHair', '选择发型'],
+      ['hairacc', '#wbHairAcc', '选择发饰'],
       ['scene', '#wbScene', '选择场景'],
     ]) {
       const box = $(id);
@@ -555,7 +567,7 @@
   function renderOther() {
     const otherEntries = W.extraRefs
       .map((ref, realIdx) => ({ ref, realIdx }))
-      .filter(({ ref }) => !['hair', 'scene'].includes(refType(ref)));
+      .filter(({ ref }) => !['hair', 'hairacc', 'scene'].includes(refType(ref)));
     const refs = [...W.exprs, ...otherEntries.map(x => x.ref)];
     $('#wbOtherPreview').innerHTML = refs
       .slice(0, 3)
@@ -639,7 +651,7 @@
     const seen = new Map();
     return raw.map(({ slot, slotIdx, type, ref }) => {
       const item = ref.k ? A.ITEMS[ref.k] : null;
-      const material = item?.type || ref.type || type;
+      const material = isHairAccItem(item) ? 'hairacc' : (item?.type || ref.type || type);
       const baseId = `${slot}:${ref.k || ref.url || slotIdx}`;
       const dup = seen.get(baseId) || 0;
       seen.set(baseId, dup + 1);
@@ -984,8 +996,9 @@
     $('#wbProv2').textContent = ok ? PROV[cfg.prov].name : '未配置 API';
 
     const hairCount = W.extraRefs.filter(r => refType(r) === 'hair').length;
+    const hairAccCount = W.extraRefs.filter(r => refType(r) === 'hairacc').length;
     const sceneCount = W.extraRefs.filter(r => refType(r) === 'scene').length;
-    const sizes = [W.persons.length, W.garments.length, W.poses.length, hairCount, sceneCount];
+    const sizes = [W.persons.length, W.garments.length, W.poses.length, hairCount, hairAccCount, sceneCount];
     for (const step of $$('.primary-materials .step, .styling-materials .step')) {
       const size = sizes[Number(step.dataset.s) - 1] || 0;
       step.classList.toggle('done', size > 0);
@@ -1097,8 +1110,16 @@
   const addExtraFiles = trackUploads(async (fileList, type) => {
     const files = [...fileList].filter(f => /^image\//.test(f.type));
     if (!files.length) return toast('请选择图片文件');
-    const limitMsg = type === 'hair' ? '最多 2 张发型参考图' : '最多 2 张场景参考图';
-    const failMsg = type === 'hair' ? '无法读取发型图' : '无法读取场景图';
+    const limitMsg = {
+      hair: '最多 2 张发型参考图',
+      hairacc: '最多 2 张发饰参考图',
+      scene: '最多 2 张场景参考图',
+    }[type];
+    const failMsg = {
+      hair: '无法读取发型图',
+      hairacc: '无法读取发饰图',
+      scene: '无法读取场景图',
+    }[type];
     for (const file of files) {
       if (W.extraRefs.filter(r => refType(r) === type).length >= HAIR_SCENE_LIMIT) {
         toast(limitMsg);
@@ -1127,12 +1148,14 @@
   bindDrop($('.garment-step'), addGarmentFiles);
   bindDrop($('.pose-step'), addPoseFiles);
   bindDrop($('.hair-step'), files => addExtraFiles(files, 'hair'));
+  bindDrop($('.hair-acc-step'), files => addExtraFiles(files, 'hairacc'));
   bindDrop($('.scene-step'), files => addExtraFiles(files, 'scene'));
 
   $('#wbFile').onchange = e => { addPersons(e.target.files); e.target.value = ''; };
   $('#wbGFile').onchange = e => { addGarmentFiles(e.target.files); e.target.value = ''; };
   if ($('#wbPoseFile')) $('#wbPoseFile').onchange = e => { addPoseFiles(e.target.files); e.target.value = ''; };
   if ($('#wbHairFile')) $('#wbHairFile').onchange = e => { addExtraFiles(e.target.files, 'hair'); e.target.value = ''; };
+  if ($('#wbHairAccFile')) $('#wbHairAccFile').onchange = e => { addExtraFiles(e.target.files, 'hairacc'); e.target.value = ''; };
   if ($('#wbSceneFile')) $('#wbSceneFile').onchange = e => { addExtraFiles(e.target.files, 'scene'); e.target.value = ''; };
   for (const label of $$('.upload-link')) {
     label.addEventListener('keydown', e => {
@@ -1314,6 +1337,7 @@
       const it = x.k && A.ITEMS[x.k];
       if (it) parts.push(A.prompt({ ...it, ai: x.ai ?? it.ai }, 'en'));
       else if (refType(x) === 'hair') parts.push('custom hairstyle from reference image');
+      else if (refType(x) === 'hairacc') parts.push('custom hair accessory from reference image');
       else if (refType(x) === 'scene') parts.push('custom environment and lighting from reference image');
     }
     if (shotEntry[0]) parts.push(shotEntry[0]);
@@ -1486,14 +1510,15 @@
 
     if ($('#pkBar')) $('#pkBar').hidden = true;
     $('#pkDone').hidden = false;
-    $('#pkT').textContent = poses ? pickerPoseTitle() : group === otherTypes ? '其他素材' : group === garmentTypes ? '选择服装' : '选择人物';
+    $('#pkT').textContent = poses ? pickerPoseTitle() : type === 'hairacc' ? '选择发饰' : group === otherTypes ? '其他素材' : group === garmentTypes ? '选择服装' : '选择人物';
     const grid = $('#pkG');
-    if (!A.DATA[type]) grid.innerHTML = '<div class="skel"></div>'.repeat(12);
+    const sourceType = type === 'hairacc' ? 'hair' : type;
+    if (!A.DATA[sourceType]) grid.innerHTML = '<div class="skel"></div>'.repeat(12);
 
     try {
-      const items = await A.load(type);
+      const items = await A.load(sourceType);
       if (pkType !== type || $('#pk').hidden) return;
-      pkItems = items;
+      pkItems = type === 'hair' ? items.filter(it => !isHairAccItem(it)) : type === 'hairacc' ? items.filter(isHairAccItem) : items;
       if (type === 'depth' && A.DATA.pose) {
         const end = A.DATA.pose.length;
         const rank = it => (A.counterpartType(it) ? (A.ITEMS['p:' + it.id]?.ord ?? end) : end);
@@ -1654,8 +1679,12 @@
         }
       } else if (garmentTypes.includes(pkType) && refs.length >= 2) {
         return toast('最多 2 张服装参考图');
-      } else if ((pkType === 'hair' || pkType === 'scene') && refs.filter(r => refType(r) === pkType).length >= HAIR_SCENE_LIMIT) {
-        return toast(pkType === 'hair' ? '最多 2 张发型参考图' : '最多 2 张场景参考图');
+      } else if (['hair', 'hairacc', 'scene'].includes(pkType) && refs.filter(r => refType(r) === pkType).length >= HAIR_SCENE_LIMIT) {
+        return toast({
+          hair: '最多 2 张发型参考图',
+          hairacc: '最多 2 张发饰参考图',
+          scene: '最多 2 张场景参考图',
+        }[pkType]);
       } else {
         refs.push(libItem(item));
       }
@@ -2809,7 +2838,7 @@
   function pushExtraRef(ref) {
     if (W.extraRefs.some(r => r.k === ref.k && r.ai === ref.ai)) return;
     const t = refType(ref);
-    if (t === 'hair' || t === 'scene') {
+    if (t === 'hair' || t === 'hairacc' || t === 'scene') {
       while (W.extraRefs.filter(r => refType(r) === t).length >= HAIR_SCENE_LIMIT) {
         const oldIdx = W.extraRefs.findIndex(r => refType(r) === t);
         if (oldIdx < 0) break;

@@ -61,6 +61,7 @@
 [data-type=portrait], [data-tab=portrait] { --cat-color: #c49a82; }
 [data-type=expr], [data-tab=expr] { --cat-color: #a2778b; }
 [data-type=hair], [data-tab=hair] { --cat-color: #968071; }
+[data-type=hairacc], [data-tab=hairacc] { --cat-color: #c28397; }
 [data-type=dyn], [data-tab=dyn] { --cat-color: #ab7870; }
 [data-type=scene], [data-tab=scene] { --cat-color: #88a48a; }
 [data-type=light], [data-tab=light] { --cat-color: #a2b6bf; }
@@ -4037,6 +4038,7 @@ body.studio .top {
 .garment-step.over,
 .pose-step.over,
 .hair-step.over,
+.hair-acc-step.over,
 .scene-step.over {
   background: var(--sf);
   border-radius: 10px;

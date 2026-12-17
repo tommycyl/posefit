@@ -418,10 +418,24 @@
             <div class="slot" id="wbHair"></div>
           </section>
 
-          <section class="step scene-step" data-s="5" aria-labelledby="s5T">
+          <section class="step hair-acc-step" data-s="5" aria-labelledby="s5T">
+            <div class="sh">
+              <svg class="material-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-3.2-3.3-7.5-4.4-8.5-2.1-1 2.3 2 5.4 5.7 3.8M12 12c3.2-3.3 7.5-4.4 8.5-2.1 1 2.3-2 5.4-5.7 3.8"/><circle cx="12" cy="12" r="2.1"/><path d="M10.4 13.7 8 19M13.6 13.7 16 19"/></svg>
+              <b id="s5T">发饰</b>
+              <span class="sp"></span>
+              <button class="lnk pick-more" data-pick="hairacc" hidden>从发饰库选</button>
+              <label class="upload-link" tabindex="0" role="button" title="上传发饰图" aria-label="上传发饰图">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+                上传<input type="file" id="wbHairAccFile" accept="image/*" multiple hidden>
+              </label>
+            </div>
+            <div class="slot" id="wbHairAcc"></div>
+          </section>
+
+          <section class="step scene-step" data-s="6" aria-labelledby="s6T">
             <div class="sh">
               <svg class="material-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="6.5" r="2.5"/><path d="m3 19 6-7 4 4 3-3 5 6H3Z"/><path d="m6 9 1.2-1.5L8.5 9"/></svg>
-              <b id="s5T">场景</b>
+              <b id="s6T">场景</b>
               <span class="sp"></span>
               <button class="lnk pick-more" data-pick="scene" hidden>从场景库选</button>
               <label class="upload-link" tabindex="0" role="button" title="上传场景图" aria-label="上传场景图">
@@ -839,6 +853,7 @@
                 <div>
                   <button data-add="expr">表情</button>
                   <button data-add="hair">发型</button>
+                  <button data-add="hairacc">发饰</button>
                   <button data-add="scene">场景</button>
                   <button data-add="light">光影</button>
                   <button data-add="prop">道具</button>

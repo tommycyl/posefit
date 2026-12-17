@@ -59,7 +59,7 @@
     const entries = await Promise.all(
       chosen.map(async ([type, ref], idx) => {
         const item = app.ITEMS[ref.k];
-        const material = item?.type || type;
+        const material = (item?.type === 'hair' && item.cat === '发饰') ? 'hairacc' : (item?.type || type);
         const title = item ? app.title(item) : (ref.name || t('本地上传'));
         const rawAngle = item?.angles?.[ref.ai ?? item.ai]?.zh || '';
         const img = await loadImage(ref, item);
