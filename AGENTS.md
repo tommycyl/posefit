@@ -128,5 +128,5 @@ U=http://127.0.0.1:8902 npm test
 - 默认 UI 文案简体中文，同时维护英文、日文、越南文、土耳其文词条；品牌红 `#ff2442` 点缀、白底干净、**不用黄色/金色**；页面忌文字堆砌。
 - 提交：显式列文件路径提交，**不要 `git add -A`**（工作区常有 dist-assets 等大目录未跟踪）。
 - 发版：五语 README 版本号与 `CHANGELOG.md` 同步更新，GitHub Release 用 API 建，tag 形如 `v1.4.0`。
-- 生产红线：部署、合并 PR、回议题已获维护者长期授权（2026-11-22）；新功能/动架构/花钱的事先问维护者。
+- 生产红线：**未经用户明确同意，严禁推送到远程 GitHub（`git push`）或部署到 Cloudflare（`wrangler pages deploy`）**；每次变更应在本地完成开发与测试后，由用户确认再推送与部署。新功能/动架构/花钱的事也必须先问用户。
 - Web Analytics：代码已支持（`POSEWEAR_WA_TOKEN` 构建注入 + CSP 放行），差 Cloudflare 后台 Pages → posewear → Metrics 开启或给站点令牌，开后验 beacon 上线。

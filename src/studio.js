@@ -92,6 +92,11 @@
     zh: '畸形手指、多余肢体、人体比例失真、水印、文字、边框、模糊、低画质',
   };
 
+  const DEFAULT_EXTRA_REQ = {
+    zh: '其他要求：原相机随手抓拍，构图自然随意，光影真实柔和，保留细节瑕疵、轻微噪点和真实的生活气息。色彩自然克制，避免过度磨皮、刻意摆拍、虚假光影、过度锐化和塑料质感，呈现普通人日常拍摄的真实照片。',
+    en: 'Other requirements: candid unedited camera snapshot, natural casual framing, realistic soft lighting, preserving natural imperfections, subtle grain and authentic everyday atmosphere. Natural restrained colors, avoiding over-smoothing, stiff posing, artificial lighting, oversharpening and plastic skin texture, looking like a real everyday photo taken by an ordinary person.',
+  };
+
   const ANG_EN = {
     正面: 'front view',
     斜侧: 'three-quarter view',
@@ -369,6 +374,7 @@
       if (!materials.length) return [extra, neg ? (en ? 'Avoid: ' + neg : '避免：' + neg) : ''].filter(Boolean).join('\n');
       if (state.dirtyStyle) materials.push(style[en ? 2 : 3]);
       if (shotText) materials.push(en ? `Camera: ${shotText}.` : `镜头：${shotText}。`);
+      if (orderedExtras.length > 0) materials.push(DEFAULT_EXTRA_REQ[en ? 'en' : 'zh']);
       if (extra) materials.push(extra);
       if (neg) materials.push(en ? `Avoid: ${neg}` : `避免：${neg}`);
       return materials.join('\n');
@@ -404,6 +410,7 @@
       lines.push(...materials);
       if (shotText) lines.push(`Camera: ${shotText}.`);
       lines.push(`Look: ${keepBackground ? 'keep the original background and lighting of the photo; ' : ''}${style[2]}.${G ? ' Natural fabric drape with realistic folds and shadows.' : ''} High detail. No text, no watermark, no borders.`);
+      lines.push(DEFAULT_EXTRA_REQ.en);
       if (extra) lines.push('Additional: ' + extra);
       if (neg) lines.push('Avoid: ' + neg);
     } else {
@@ -431,6 +438,7 @@
       lines.push(...materials);
       if (shotText) lines.push(`镜头：${shotText}。`);
       lines.push(`画面：${keepBackground ? '保留原照片的背景与光线；' : ''}${style[3]}。${G ? '衣物垂坠自然，褶皱阴影真实。' : ''}高细节。不要文字、水印或边框。`);
+      lines.push(DEFAULT_EXTRA_REQ.zh);
       if (extra) lines.push('补充：' + extra);
       if (neg) lines.push('避免：' + neg);
     }
