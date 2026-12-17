@@ -938,6 +938,11 @@
     "上传发型图": ["Upload a hairstyle photo","髪型画像をアップロード","Tải ảnh kiểu tóc","Saç stili görseli yükle"],
     "上传发饰图": ["Upload a hair accessory photo","髪飾り画像をアップロード","Tải ảnh phụ kiện tóc","Saç aksesuarı görseli yükle"],
     "上传场景图": ["Upload a scene photo","背景画像をアップロード","Tải ảnh bối cảnh","Sahne görseli yükle"],
+    "最多 1 张人物照片": ["Choose up to 1 person photo","人物写真は最大1枚です","Chọn tối đa 1 ảnh nhân vật","En fazla 1 kişi fotoğrafı seçin"],
+    "最多 1 张服装参考图": ["Choose up to 1 outfit reference image","衣装の参考画像は最大1枚です","Chọn tối đa 1 ảnh trang phục","En fazla 1 kıyafet referans görseli seçin"],
+    "最多选择 2 张姿势参考图": ["Choose up to 2 pose reference images","ポーズの参考画像は最大2枚です","Chọn tối đa 2 ảnh tư thế","En fazla 2 poz referans görseli seçin"],
+    "选择姿势参考图（最多 2 张）": ["Choose up to 2 pose reference images","ポーズ参考画像を選択（最大2枚）","Chọn tối đa 2 ảnh tư thế","En fazla 2 poz referans görseli seçin"],
+    "最多 1 张发型参考图": ["Choose up to 1 hairstyle reference image","髪型の参考画像は最大1枚です","Chọn tối đa 1 ảnh tham chiếu kiểu tóc","En fazla 1 saç stili referans görseli seçin"],
     "最多 2 张发型参考图": ["Choose up to 2 hairstyle reference images","髪型の参考画像は最大2枚です","Chọn tối đa 2 ảnh tham chiếu kiểu tóc","En fazla 2 saç stili referans görseli seçin"],
     "最多 2 张发饰参考图": ["Choose up to 2 hair accessory reference images","髪飾りの参考画像は最大2枚です","Chọn tối đa 2 ảnh tham chiếu phụ kiện tóc","En fazla 2 saç aksesuarı referans görseli seçin"],
     "最多 2 张场景参考图": ["Choose up to 2 scene reference images","背景の参考画像は最大2枚です","Chọn tối đa 2 ảnh tham chiếu bối cảnh","En fazla 2 sahne referans görseli seçin"],
@@ -957,7 +962,7 @@
       if(m[3]) return count + (loc==='en' ? ' '+m[3]+' is unlisted. You can still try generating.' : loc==='vi' ? ' '+m[3]+' không có trong danh sách. Bạn vẫn có thể thử tạo ảnh.' : loc==='tr' ? ' '+m[3]+' listede yok. Yine de görsel oluşturmayı deneyebilirsiniz.' : m[3]+' は一覧にありません。画像生成で確認できます。');
       return count;
     }],
-    [/^姿势参考图（(\d+)\/6 张）$/, (m,t,loc) => loc==='en' ? 'Pose reference images ('+m[1]+'/6)' : loc==='vi' ? 'Ảnh tham chiếu tư thế ('+m[1]+'/6)' : loc==='tr' ? 'Poz referans görselleri ('+m[1]+'/6)' : 'ポーズ参考画像（'+m[1]+'/6枚）'],
+    [/^姿势参考图（(\d+)\/(\d+) 张）$/, (m,t,loc) => loc==='en' ? 'Pose reference images ('+m[1]+'/'+m[2]+')' : loc==='vi' ? 'Ảnh tham chiếu tư thế ('+m[1]+'/'+m[2]+')' : loc==='tr' ? 'Poz referans görselleri ('+m[1]+'/'+m[2]+')' : 'ポーズ参考画像（'+m[1]+'/'+m[2]+'枚）'],
     [/^完成 (\d+) 张，其中 (\d+) 张未存入生成记录，请立即下载$/, (m,t,loc) => loc==='en' ? m[1]+' images finished. '+m[2]+' could not be saved to history. Download them now.' : loc==='vi' ? 'Đã hoàn thành '+m[1]+' ảnh. '+m[2]+' ảnh không thể lưu vào lịch sử. Hãy tải xuống ngay.' : loc==='tr' ? m[1]+' görsel tamamlandı. '+m[2]+' tanesi geçmişe kaydedilemedi. Şimdi indirin.' : m[1]+'枚を生成しました。'+m[2]+'枚を履歴に保存できなかったため、今すぐダウンロードしてください。'],
     [/^(.+) · posefit$/, (m,t) => t(m[1]) + ' · posefit'],
     [/^将生成 (\d+) 张$/, (m,t,loc) => loc==='en' ? 'Images to generate: ' + m[1] : loc==='vi' ? 'Số ảnh sẽ tạo: ' + m[1] : loc==='tr' ? 'Oluşturulacak görsel: ' + m[1] : '生成予定：' + m[1] + '枚'],
