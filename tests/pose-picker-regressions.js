@@ -98,7 +98,7 @@ async function check(browser,width) {
 
     const studioOpener=page.locator('#studio .sh [data-pick=pose]');
     await page.locator('#wbPo .empty0').click();
-    assert.equal(await page.locator('#pkT').innerText(),mobile?'ポーズ参考画像を選択（最大6枚）':'Choose up to 6 pose reference images');
+    assert.equal(await page.locator('#pkT').innerText(),mobile?'ポーズ参考画像を選択（最大2枚）':'Choose up to 2 pose reference images');
     await variant(page,'depth').click();
     await card(page,depthKey).click();
     await page.keyboard.press('Escape');
@@ -110,16 +110,15 @@ async function check(browser,width) {
     await card(page,sketchKey).click();
     await variant(page,'depth').click();
     assert.equal(await card(page,depthKey).getAttribute('aria-pressed'),'true');
-    for(const n of [1,2,3,4])await card(page,'d:'+id(n)).click();
-    await card(page,'d:'+id(5)).click();
-    assert.equal(await card(page,'d:'+id(5)).getAttribute('aria-pressed'),'false');
-    assert.equal(await page.locator('#pkT').innerText(),mobile?'ポーズ参考画像（6/6枚）':'Pose reference images (6/6)');
-    assert.equal(await page.locator('#toast').innerText(),mobile?'ポーズ参考画像は最大6枚です':'Choose up to 6 pose reference images');
+    await card(page,'d:'+id(1)).click();
+    assert.equal(await card(page,'d:'+id(1)).getAttribute('aria-pressed'),'false');
+    assert.equal(await page.locator('#pkT').innerText(),mobile?'ポーズ参考画像（2/2枚）':'Pose reference images (2/2)');
+    assert.equal(await page.locator('#toast').innerText(),mobile?'ポーズの参考画像は最大2枚です':'Choose up to 2 pose reference images');
     await page.locator('#pkDone').click();
     const selection=await page.evaluate(()=>({poses:WB._W.poses.map(ref=>[ref.k,ref.ai]),garments:WB._W.garments}));
-    assert.deepEqual(selection.poses,[[depthKey,1],[sketchKey,2],...[1,2,3,4].map(n=>['d:'+id(n),0])]);
+    assert.deepEqual(selection.poses,[[depthKey,1],[sketchKey,2]]);
     assert.deepEqual(selection.garments,[]);
-    assert.equal(await page.locator('#wbPo .pick').count(),6);
+    assert.equal(await page.locator('#wbPo .pick').count(),2);
     await page.locator('#wbBoardCards [data-pick=depth]').first().click();
     assert.equal(await variant(page,'depth').getAttribute('aria-pressed'),'true');
     await search(page,'unmatched term');

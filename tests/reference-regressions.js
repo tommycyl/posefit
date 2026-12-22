@@ -111,7 +111,7 @@ async function run() {
     assert.doesNotMatch(await page.locator('#wbPrompt').inputValue(),/keep my edit/);
     await page.evaluate(async()=>{
       const after=await (await fetch('icon-192.png')).blob();
-      await WB.db.put({t:1234,after,mode:'gen',prov:'openai',prompt:'saved draft',orig:'original draft',
+      await WB.db.put({t:Date.now()-1000,after,mode:'gen',prov:'openai',prompt:'saved draft',orig:'original draft',
         inputs:{persons:[],garments:[],poses:[{k:'p:turn',ai:1}],exprs:[],lang:'en'}});
     });
     await page.goto('https://posewear.test/#history');

@@ -123,7 +123,8 @@ async function run() {
 
     await page.evaluate(async () => {
       const pic = await (await fetch('icon-192.png')).blob();
-      for (const t of [1,2]) await WB.db.put({t, after:pic, mode:'gen', prompt:'历史样例 '+t, prov:'openai'});
+      const now = Date.now();
+      for (const [i, t] of [now - 2000, now - 1000].entries()) await WB.db.put({t, after:pic, mode:'gen', prompt:'历史样例 '+(i+1), prov:'openai'});
     });
     await page.locator('#personalMenu summary').click();
     await page.locator('.tabs [data-tab=history]').click();

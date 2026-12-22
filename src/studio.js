@@ -502,10 +502,10 @@
     if (nextAuto === prevAuto) return current;
     if (!current.trim()) return nextAuto;
     if (prevAuto && current.includes(prevAuto)) {
-      return current.replace(prevAuto, nextAuto).replace(/^\n+|\n+$/g, '').replace(/\n{3,}/g, '\n\n');
+      return current.replace(prevAuto, () => nextAuto).replace(/^\n+|\n+$/g, '').replace(/\n{3,}/g, '\n\n');
     }
     if (!prevAuto) {
-      return nextAuto ? `${nextAuto}\n${current}` : current;
+      return current;
     }
 
     const prevLines = prevAuto.split('\n').filter(Boolean);
@@ -532,12 +532,7 @@
     });
 
     if (!sharesAutoStructure) {
-      const addedLines = nextLines.filter(line => {
-        if (prevSet.has(line)) return false;
-        const key = promptLineKey(line);
-        return !key || !prevByKey.has(key);
-      });
-      return addedLines.length ? `${current.replace(/\n+$/, '')}\n${addedLines.join('\n')}` : current;
+      return current;
     }
 
     const userOverrides = new Map();
